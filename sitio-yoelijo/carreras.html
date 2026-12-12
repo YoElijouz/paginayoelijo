@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carreras | YoElijo</title>
+<meta name="description" content="Catálogo de 30 carreras universitarias: de qué trata cada una, perfil, habilidades, dónde trabaja, materias, duración y universidades.">
+<meta name="theme-color" content="#0a2e5b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600&family=Outfit:wght@300;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script>
+document.documentElement.classList.add('js');
+// Ayuda para imágenes: si una foto no carga con .jpg, prueba .jpeg, .png, .webp (y en mayúsculas) antes de ocultarla
+const EXTS_ALL = ['jpg', 'jpeg', 'png', 'webp', 'JPG', 'JPEG', 'PNG', 'WEBP'];
+function imgFix(i){
+  const m = (i.getAttribute('src') || '').match(/^(.*)\.([A-Za-z0-9]+)$/);
+  if (!m) { i.remove(); return; }
+  const tried = (i.dataset.t ? i.dataset.t.split(',') : []).concat(m[2]);
+  const next = EXTS_ALL.find(x => !tried.includes(x));
+  if (next) { i.dataset.t = tried.join(','); i.src = m[1] + '.' + next; } else i.remove();
+}
+function findImg(path){
+  const m = path.match(/^(.*)\.([A-Za-z0-9]+)$/), base = m ? m[1] : path;
+  return new Promise(res => { let k = 0; (function t(){
+    if (k >= EXTS_ALL.length) return res(null);
+    const im = new Image(); im.onload = () => res(im.src); im.onerror = () => { k++; t(); }; im.src = base + '.' + EXTS_ALL[k];
+  })(); });
+}
+</script>
+<style>
+
+:root{
+  color-scheme:light;
+  --ink:#17233a; --muted:#5b6b7f; --bg:#f4f9f7; --surface:#fff; --line:#d9e6e1;
+  --navy:#1e3a8a; --navy-d:#0a2e5b; --blue:#2563eb;
+  --turq:#30cf8f; --turq-h:#26b97f;
+  --green:#0e7f58; --green-d:#0a6847; --mint:#daf7ec; --red:#d9482b;
+  --radius:14px; --max:1120px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:'Figtree',system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6;font-size:1.05rem;overflow-x:hidden}
+h1,h2,h3{font-family:'Bricolage Grotesque',sans-serif;line-height:1.12;margin:0}
+a{color:inherit}
+section[id]{scroll-margin-top:84px}
+:focus-visible{outline:3px solid var(--turq);outline-offset:3px;border-radius:6px}
+.container{width:min(var(--max),100% - 40px);margin-inline:auto}
+.skip{position:absolute;left:-999px;top:8px;background:var(--turq);color:var(--navy-d);padding:8px 14px;border-radius:8px;z-index:2000}
+.skip:focus{left:8px}
+#readbar{position:fixed;top:0;left:0;height:4px;width:0;z-index:1200;background:linear-gradient(90deg,var(--blue),var(--turq))}
+
+/* Encabezado con el logo oficial */
+.header{position:sticky;top:0;z-index:1000;background:rgba(10,46,91,.96);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.08)}
+.nav-container{display:flex;align-items:center;justify-content:space-between;min-height:68px}
+.logo{display:inline-flex;flex-direction:column;align-items:flex-start;font-family:'Outfit',sans-serif;font-weight:800;font-size:1.9rem;line-height:1;letter-spacing:-.035em;color:#fff;text-decoration:none}
+.logo .word{display:inline-flex;align-items:flex-start}
+.logo b{color:var(--turq);font-weight:inherit}
+.logo .spark{width:.52em;height:.52em;margin:-.14em 0 0 .08em;flex:none;overflow:visible;filter:drop-shadow(0 0 3px rgba(48,207,143,.6))}
+.logo .spark path{fill:none;stroke:var(--turq);stroke-width:1.7;stroke-linejoin:round}
+.nav-links{display:flex;gap:4px;list-style:none;margin:0;padding:0}
+.nav-links a{display:block;padding:8px 13px;border-radius:999px;text-decoration:none;font-weight:500;color:#cfdcec;transition:background .15s,color .15s}
+.nav-links a:hover{color:#fff;background:rgba(255,255,255,.1)}
+.nav-links a[aria-current="page"]{background:var(--turq);color:var(--navy-d)}
+.menu-toggle{display:none;background:none;border:0;font-size:1.4rem;color:#fff;cursor:pointer;padding:8px;min-width:44px;min-height:44px}
+
+/* Botones */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:12px 22px;border-radius:999px;font:inherit;font-weight:600;text-decoration:none;border:2px solid transparent;cursor:pointer;transition:transform .15s,background .15s,color .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:var(--turq);color:var(--navy-d)}
+.btn-primary:hover{background:var(--turq-h)}
+.btn-ghost{border-color:var(--navy);color:var(--navy);background:transparent}
+.btn-ghost:hover{background:var(--navy);color:#fff}
+
+/* Banner con fotos que cambian solas */
+.page-banner{position:relative;isolation:isolate;overflow:hidden;color:#fff;padding:60px 0 88px;background:linear-gradient(135deg,var(--navy),var(--green))}
+.hero-bg{position:absolute;inset:0;z-index:-2}
+.hero-bg .slide{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 1.4s ease}
+.hero-bg .slide.on{opacity:1;animation:kb 10s ease-out forwards}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.09)}}
+.page-banner::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(10,46,91,.93) 0%,rgba(10,46,91,.7) 50%,rgba(48,207,143,.25) 100%)}
+.page-banner h1{font-size:clamp(2rem,4.5vw,3.2rem);font-weight:800;letter-spacing:-.02em;max-width:22ch}
+.page-banner h1 em{font-style:normal;color:var(--turq)}
+.page-banner p.lead{font-size:1.12rem;max-width:58ch;color:#e6efff;margin:16px 0 0}
+.chipsrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.chipsrow span{display:inline-flex;gap:8px;align-items:center;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);padding:6px 14px;border-radius:999px;font-size:.9rem;font-weight:500}
+.chipsrow i{color:var(--turq)}
+.banner-dots{display:flex;gap:0;align-items:center;margin-top:24px}
+.banner-dots button{position:relative;width:26px;height:26px;border:0;padding:0;background:none;cursor:pointer}
+.banner-dots button::before{content:"";position:absolute;left:50%;top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:rgba(255,255,255,.45);transition:background .2s,transform .2s}
+.banner-dots button.on::before{background:var(--turq);transform:scale(1.25)}
+.banner-dots button.bn-pause{width:36px;height:36px;margin-left:8px;border:2px solid rgba(255,255,255,.6);border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:.72rem;display:grid;place-items:center;transition:background .15s}
+.banner-dots button.bn-pause::before{display:none}
+.banner-dots button.bn-pause:hover{background:var(--turq);border-color:var(--turq);color:var(--navy-d)}
+.back{display:inline-flex;gap:8px;align-items:center;color:#e0e7ff;text-decoration:none;font-weight:500;margin-bottom:24px}
+.back:hover{color:#fff;text-decoration:underline}
+
+.eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--green);font-weight:600;font-size:.9rem;margin-bottom:10px}
+.eyebrow::before{content:"";width:26px;height:3px;border-radius:3px;background:var(--turq)}
+
+/* Filtros y buscador */
+.tools{margin-top:-30px;position:relative;z-index:5}
+.filter-panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;box-shadow:0 14px 36px rgba(23,35,58,.14)}
+.filter-bar{display:flex;flex-wrap:wrap;gap:8px}
+.filter-btn{font:inherit;font-weight:500;font-size:.95rem;padding:8px 16px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;transition:all .15s}
+.filter-btn:hover{border-color:var(--turq)}
+.filter-btn[aria-pressed="true"]{background:var(--turq);border-color:var(--turq);color:var(--navy-d)}
+.search{position:relative;flex:1 1 240px;max-width:340px}
+.search i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.search input{width:100%;font:inherit;font-size:.95rem;padding:10px 14px 10px 40px;border-radius:999px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.search input:focus{border-color:var(--turq);outline:none}
+.count{margin:28px 0 18px;color:var(--muted);font-size:.95rem}
+.note{margin:18px 0 0;color:var(--muted);font-size:.93rem;max-width:760px}
+.note i{color:var(--green);margin-right:6px}
+.note a{color:var(--green);font-weight:600}
+
+/* Cierre */
+.cta{margin-top:72px;background:linear-gradient(120deg,var(--navy),var(--green));color:#fff;border-radius:24px;padding:44px 40px;display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between}
+.cta h2{font-size:clamp(1.5rem,3vw,2.1rem);font-weight:800;max-width:24ch}
+.cta p{margin:10px 0 0;max-width:50ch;opacity:.95}
+.cta .btn{background:#fff;color:var(--navy)}
+.cta .btn:hover{background:var(--mint)}
+
+/* Pie */
+.footer{background:var(--navy-d);color:#dbe6ff;margin-top:84px;padding:44px 0;border-top:5px solid var(--turq)}
+.footer .logo{font-size:2.2rem}
+.tagline{font-family:'Outfit',sans-serif;font-weight:300;letter-spacing:.06em;color:#c2cbd6;margin:12px 0 10px}
+.footer p{margin:0 0 6px;font-size:.9rem;color:#b6c8f5}
+.footer p.tagline{color:#c2cbd6;font-size:1rem}
+
+/* Botón volver arriba */
+.totop{position:fixed;right:22px;bottom:22px;width:56px;height:56px;border-radius:50%;border:0;cursor:pointer;z-index:950;background:conic-gradient(var(--turq) calc(var(--p,0)*1%),var(--line) 0);display:grid;place-items:center;box-shadow:0 10px 26px rgba(23,35,58,.2);opacity:0;transform:translateY(20px);pointer-events:none;transition:opacity .3s,transform .3s}
+.totop::before{content:"";position:absolute;inset:5px;border-radius:50%;background:#fff}
+.totop i{position:relative;color:var(--navy);font-size:1.1rem}
+.totop:hover i{color:var(--green)}
+.totop.show{opacity:1;transform:none;pointer-events:auto}
+
+/* Animaciones al hacer scroll */
+.js .reveal{opacity:0;transform:translateY(32px);transition:opacity .7s ease var(--d,0ms),transform .7s ease var(--d,0ms)}
+.js .reveal.zoom{transform:scale(.94)}
+.js .reveal.left{transform:translateX(-36px)}
+.js .reveal.in{opacity:1;transform:none}
+.js .reveal.done{transition:transform .2s,border-color .2s,box-shadow .2s,opacity .2s}
+
+@media (max-width:1000px){.nav-links a{padding:8px 10px;font-size:.95rem}}
+@media (max-width:900px){
+  .menu-toggle{display:block}
+  .nav-links{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;background:var(--navy-d);padding:12px 20px 20px;border-bottom:1px solid rgba(255,255,255,.08)}
+  .nav-links.show{display:flex}
+  .search{max-width:none}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before{transition:none!important;animation:none!important}
+  .hero-bg .slide{transition:opacity 1.2s ease!important}
+  .js .reveal{opacity:1;transform:none}
+}
+
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:20px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;transition:transform .2s,border-color .2s,box-shadow .2s}
+.c-img{position:relative;aspect-ratio:16/10;background:linear-gradient(135deg,var(--navy),var(--green));display:grid;place-items:center;color:rgba(255,255,255,.5);font-size:2.6rem;overflow:hidden}
+.c-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.card:hover .c-img img{transform:scale(1.07)}
+.c-img .area{position:absolute;top:12px;left:12px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.c-body{padding:22px 24px 24px;display:flex;flex-direction:column;gap:12px;flex:1}
+.js .reveal .c-img{clip-path:inset(0 0 100% 0);transition:clip-path .9s ease calc(var(--d,0ms) + 150ms)}
+.js .reveal.in .c-img{clip-path:inset(0)}
+@media (prefers-reduced-motion:reduce){.js .reveal .c-img{clip-path:none}}
+.js .card.reveal.in:hover{transform:translateY(-5px);border-color:var(--turq);box-shadow:0 14px 30px rgba(48,207,143,.2)}
+.area{align-self:flex-start;display:inline-flex;gap:8px;align-items:center;font-size:.82rem;font-weight:600;color:var(--green);background:var(--mint);padding:4px 12px;border-radius:999px}
+.card h3{font-size:1.25rem;color:var(--navy)}
+.card .desc{margin:0;color:var(--muted);font-size:.96rem}
+.meta{margin:auto 0 0;padding-top:14px;border-top:1px dashed var(--line);display:grid;gap:8px;font-size:.93rem}
+.meta div{display:flex;justify-content:space-between;gap:12px}
+.meta dt{color:var(--muted)}
+.meta dd{margin:0;font-weight:500;text-align:right}
+.card .btn{margin-top:6px;padding:10px 18px;font-size:.95rem}
+.empty{grid-column:1/-1;text-align:center;padding:48px 16px;color:var(--muted)}
+.empty i{font-size:2rem;color:var(--green);display:block;margin-bottom:10px}
+
+/* Ventana con la información de la carrera */
+dialog{border:0;padding:0;border-radius:24px;width:min(880px,94vw);max-height:90vh;background:var(--surface);color:var(--ink);box-shadow:0 30px 80px rgba(10,46,91,.45);overflow:hidden}
+dialog[open]{display:flex;flex-direction:column;animation:dlg .3s ease}
+@keyframes dlg{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
+dialog::backdrop{background:rgba(10,46,91,.62);backdrop-filter:blur(3px)}
+.m-head{position:relative;padding:26px 28px 22px;color:#fff;background:linear-gradient(120deg,var(--navy-d),var(--navy) 60%,var(--green))}
+.m-head .area{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35)}
+.m-head h2{font-size:clamp(1.5rem,3vw,2.1rem);margin-top:10px;padding-right:46px;position:relative}
+.m-head .area{position:relative}
+.m-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.32}
+.m-close{position:absolute;top:16px;right:16px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;cursor:pointer;font-size:1.1rem;transition:background .15s}
+.m-close:hover{background:rgba(255,255,255,.32)}
+.m-body{padding:26px 28px;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:26px 32px}
+.m-body section.full{grid-column:1/-1}
+.m-body h3{font-size:1.05rem;color:var(--navy);display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.m-body h3 i{flex:none;width:30px;height:30px;border-radius:50%;background:var(--mint);color:var(--green);display:grid;place-items:center;font-size:.85rem}
+.m-body p{margin:0;color:var(--muted)}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pills span,.pills a{padding:5px 13px;border-radius:999px;background:var(--mint);color:var(--green-d);font-size:.9rem;font-weight:500;text-decoration:none}
+.pills.alt span{background:var(--bg);border:1px solid var(--line);color:var(--ink)}
+.pills a:hover{background:var(--turq);color:var(--navy-d)}
+.ticks{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ticks li{display:flex;gap:10px;font-size:.97rem}
+.ticks li::before{content:"\f00c";font-family:"Font Awesome 6 Free";font-weight:900;color:var(--turq-h);font-size:.8rem;margin-top:.35em}
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.quick div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.quick small{display:block;color:var(--muted);font-size:.8rem}
+.quick b{font-weight:600}
+.m-foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding:14px 28px;border-top:1px solid var(--line);background:var(--bg)}
+.m-foot .btn{padding:10px 18px;font-size:.95rem}
+.m-disc{grid-column:1/-1;font-size:.85rem;color:var(--muted)}
+@media (max-width:700px){.m-body{grid-template-columns:1fr}.quick{grid-template-columns:1fr}.m-head,.m-body,.m-foot{padding-left:20px;padding-right:20px}}
+
+</style>
+</head>
+<body>
+<div id="readbar" aria-hidden="true"></div>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+
+<header class="header">
+  <div class="container nav-container">
+    <a href="inicio.html" class="logo" aria-label="YoElijo, inicio"><span class="word">Yo<b>Elijo</b><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5C12.8 7.5 16.5 11.2 22.5 12 16.5 12.8 12.8 16.5 12 22.5 11.2 16.5 7.5 12.8 1.5 12 7.5 11.2 11.2 7.5 12 1.5Z"/></svg></span></a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="navLinks"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
+    <nav aria-label="Principal">
+      <ul class="nav-links" id="navLinks"><li><a href="inicio.html">Inicio</a></li><li><a href="test.html">Test vocacional</a></li><li><a href="universidades.html">Universidades</a></li><li><a href="senescyt.html">Guía Senescyt</a></li><li><a href="carreras.html" aria-current="page">Carreras</a></li><li><a href="bienestar.html">Bienestar</a></li></ul>
+    </nav>
+  </div>
+</header>
+
+<main id="contenido">
+<section class="page-banner">
+  <div class="hero-bg" id="heroBg" aria-hidden="true"></div>
+  <div class="container">
+    <h1>30 carreras para <em>explorar</em></h1>
+    <p class="lead">Toca cualquier carrera para ver de qué trata, qué perfil necesita, dónde se trabaja y qué materias verás.</p>
+    <div class="chipsrow">
+      <span><i class="fa-solid fa-circle-info" aria-hidden="true"></i>Información completa de cada carrera</span>
+      <span><i class="fa-solid fa-bolt" aria-hidden="true"></i>Habilidades y perfil laboral</span>
+      <span><i class="fa-solid fa-building-columns" aria-hidden="true"></i>Dónde estudiarla</span>
+    </div>
+    <div class="banner-dots" id="heroDots" role="group" aria-label="Fotos del banner"></div>
+  </div>
+</section>
+
+<div class="container">
+  <div class="tools">
+    <div class="filter-panel">
+      <div class="search">
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        <input type="search" id="input-search" placeholder="Busca por carrera, habilidad, cargo o universidad" aria-label="Buscar carreras">
+      </div>
+      <div class="filter-bar" id="filters" role="group" aria-label="Filtrar por área"></div>
+    </div>
+  </div>
+  <p class="count" id="count" aria-live="polite"></p>
+  <div class="grid" id="grid-carreras"></div>
+  <p class="note"><i class="fa-solid fa-circle-info" aria-hidden="true"></i>Los sueldos son estimaciones referenciales y varían según la institución, la experiencia y la ciudad. La oferta y las modalidades pueden cambiar cada período, así que confírmalas con la universidad.</p>
+  <section class="cta reveal zoom">
+    <div><h2>¿No sabes cuál encaja contigo?</h2><p>Haz el test vocacional y te mostramos tus áreas de mayor afinidad.</p></div>
+    <a href="test.html" class="btn"><i class="fa-solid fa-clipboard-question" aria-hidden="true"></i> Hacer el test vocacional</a>
+  </section>
+</div>
+<dialog id="dlg" aria-labelledby="dlgTitle"></dialog>
+
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <a href="inicio.html" class="logo" aria-label="YoElijo, inicio"><span class="word">Yo<b>Elijo</b><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5C12.8 7.5 16.5 11.2 22.5 12 16.5 12.8 12.8 16.5 12 22.5 11.2 16.5 7.5 12.8 1.5 12 7.5 11.2 11.2 7.5 12 1.5Z"/></svg></span></a>
+    <p class="tagline">Tu futuro, tu decisión.</p>
+    <p>&copy; 2026 YoElijo. Proyecto de grado. Todos los derechos reservados.</p>
+  </div>
+</footer>
+
+<button type="button" class="totop" id="toTop" aria-label="Volver al inicio de la página"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></button>
+
+<script>
+// ===== FOTOS DEL BANNER =====
+// Para agregar más fotos, escribe su nombre en esta lista (la imagen debe estar en la carpeta img).
+const FOTOS = ['tec e ing.jpg', 'cienc.jpg', 'negocios.jpg', 'diseño.jpg', 'ciencias.jpg'];
+
+const $ = id => document.getElementById(id);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Menú móvil
+const toggle = $('menuToggle'), nav = $('navLinks');
+function setMenu(open){ nav.classList.toggle('show', open); toggle.setAttribute('aria-expanded', open); }
+toggle.addEventListener('click', () => setMenu(!nav.classList.contains('show')));
+nav.addEventListener('click', e => { if (e.target.tagName === 'A') setMenu(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+
+// Banner: las fotos de FOTOS cambian solas (se pueden elegir con los puntos o pausar)
+(function(){
+  const bg = $('heroBg');
+  if (!bg || !FOTOS.length) return;
+  bg.innerHTML = FOTOS.map(() => '<div class="slide"></div>').join('');
+  [...bg.children].forEach((s, i) => findImg('img/' + FOTOS[i]).then(u => { if (u) s.style.backgroundImage = "url('" + u + "')"; }));
+  const slides = [...bg.children], dots = $('heroDots');
+  if (dots) dots.innerHTML = FOTOS.length > 1 ? FOTOS.map((f, i) => `<button type="button" aria-label="Ver foto ${i + 1}"></button>`).join('') : '';
+  const btns = dots ? [...dots.children] : [];
+  let cur = 0, timer, paused = false;
+  function show(i){ cur = i; slides.forEach((s, k) => s.classList.toggle('on', k === i)); btns.forEach((b, k) => b.classList.toggle('on', k === i)); }
+  function auto(){ clearInterval(timer); if (!paused && slides.length > 1) timer = setInterval(() => show((cur + 1) % slides.length), 6000); }
+  btns.forEach((b, i) => b.addEventListener('click', () => { show(i); auto(); }));
+  if (dots && slides.length > 1) {
+    const pb = document.createElement('button');
+    pb.type = 'button'; pb.className = 'bn-pause';
+    const setPb = () => { pb.setAttribute('aria-label', paused ? 'Reanudar el cambio automático de fotos' : 'Pausar el cambio automático de fotos'); pb.innerHTML = '<i class="fa-solid ' + (paused ? 'fa-play' : 'fa-pause') + '" aria-hidden="true"></i>'; };
+    setPb();
+    pb.addEventListener('click', () => { paused = !paused; setPb(); auto(); });
+    dots.appendChild(pb);
+  }
+  show(0); auto();
+})();
+
+// Animación al hacer scroll
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  const el = e.target;
+  el.classList.add('in');
+  io.unobserve(el);
+  setTimeout(() => el.classList.add('done'), 1500);
+}), { threshold: .12, rootMargin: '0px 0px -40px 0px' });
+function watch(){ document.querySelectorAll('.reveal:not(.in)').forEach(el => io.observe(el)); }
+watch();
+
+// Progreso de lectura y botón de subir
+const readbar = $('readbar'), toTopBtn = $('toTop');
+let ticking = false;
+function onScroll(){
+  const h = document.documentElement.scrollHeight - innerHeight;
+  const p = h > 0 ? Math.min(scrollY / h * 100, 100) : 0;
+  readbar.style.width = p + '%';
+  toTopBtn.style.setProperty('--p', p);
+  toTopBtn.classList.toggle('show', scrollY > 400);
+  ticking = false;
+}
+addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+toTopBtn.addEventListener('click', () => scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }));
+onScroll();
+
+
+// ===== IMÁGENES DE LAS CARRERAS =====
+// Cada carrera busca su foto en la carpeta img/carreras/ con el nombre de la lista (mira el archivo nombres-de-imagenes-carreras.txt).
+// Si la foto todavía no existe, se muestra un fondo de color con un ícono. Sirve .jpg, .jpeg, .png o .webp.
+const EXTS = ['jpg', 'jpeg', 'png', 'webp', 'JPG', 'JPEG', 'PNG', 'WEBP'];   // formatos que se prueban en orden
+function imgNext(i){ const k = +i.dataset.e + 1; if (k < EXTS.length) { i.dataset.e = k; i.src = 'img/carreras/' + i.dataset.s + '.' + EXTS[k]; } else i.remove(); }
+const cimg = (slug, lazy, cls) => `<img${cls ? ' class="' + cls + '"' : ''} src="img/carreras/${slug}.jpg" alt="" data-s="${slug}" data-e="0"${lazy ? ' loading="lazy"' : ''} onerror="imgNext(this)">`;
+const DATA = [{"g": "tec1", "a": "tech", "n": "Ingeniería en Sistemas e Informática", "d": "4 años (8 semestres)", "m": "Presencial / En línea", "s": "$900 - $1,800", "t": "Desarrollo de software, gestión de bases de datos, redes informáticas y soluciones tecnológicas para empresas.", "u": ["ESPOL", "UCSG", "ECOTEC", "UG"], "i": {"trata": "Diseña, desarrolla y mantiene software, bases de datos y redes que hacen funcionar a empresas e instituciones.", "perfil": "Persona lógica, curiosa y constante, que disfruta resolver problemas con tecnología y aprender cosas nuevas todo el tiempo.", "hab": ["Programación", "Pensamiento lógico", "Trabajo en equipo", "Aprendizaje continuo", "Comunicación técnica"], "donde": ["Empresas de software", "Bancos y fintech", "Instituciones públicas", "Consultoras de tecnología", "Emprendimiento o trabajo freelance"], "cargos": ["Desarrollador/a de software", "Analista de sistemas", "Administrador/a de bases de datos", "Líder de proyectos de TI"], "mat": ["Programación", "Bases de datos", "Redes de computadoras", "Ingeniería de software", "Matemáticas discretas"]}}, {"g": "tec2", "a": "tech", "n": "Ingeniería en Ciberseguridad", "d": "4 años", "m": "Presencial / En línea", "s": "$1,000 - $2,200", "t": "Protección de infraestructura digital, prevención de ataques informáticos y auditoría de seguridad de la información.", "u": ["ECOTEC", "UEES", "ESPOL"], "i": {"trata": "Protege sistemas, redes y datos frente a ataques, detecta vulnerabilidades y responde a incidentes de seguridad.", "perfil": "Detallista, ético y analítico, con interés en entender cómo se rompen y cómo se defienden los sistemas.", "hab": ["Análisis de riesgos", "Redes y sistemas operativos", "Ética profesional", "Atención al detalle", "Manejo de crisis"], "donde": ["Bancos y aseguradoras", "Empresas de telecomunicaciones", "Consultoras de seguridad", "Entidades públicas", "Centros de monitoreo de seguridad"], "cargos": ["Analista de seguridad", "Auditor/a de seguridad de la información", "Especialista en respuesta a incidentes", "Consultor/a de ciberseguridad"], "mat": ["Criptografía", "Seguridad en redes", "Auditoría informática", "Hacking ético", "Normativa y protección de datos"]}}, {"g": "tec3", "a": "tech", "n": "Ciencia de Datos e Inteligencia Artificial", "d": "4 años", "m": "Presencial / Híbrida", "s": "$1,100 - $2,500", "t": "Análisis masivo de datos (Big Data), creación de modelos predictivos y soluciones de aprendizaje automático.", "u": ["ESPOL", "ECOTEC", "UEES"], "i": {"trata": "Analiza grandes volúmenes de datos y crea modelos para predecir, clasificar y automatizar decisiones.", "perfil": "Analítico y curioso, cómodo con las matemáticas y con explicar resultados a personas que no son técnicas.", "hab": ["Estadística", "Programación (Python)", "Visualización de datos", "Pensamiento crítico", "Comunicación de resultados"], "donde": ["Bancos y financieras", "Comercio y retail", "Salud y farmacéuticas", "Startups tecnológicas", "Centros de investigación"], "cargos": ["Científico/a de datos", "Analista de datos", "Ingeniero/a de aprendizaje automático", "Analista de inteligencia de negocios"], "mat": ["Estadística y probabilidad", "Aprendizaje automático", "Bases de datos", "Minería de datos", "Visualización de datos"]}}, {"g": "tec4", "a": "tech", "n": "Ingeniería Industrial", "d": "4 años", "m": "Presencial", "s": "$850 - $1,700", "t": "Optimización de procesos productivos, gestión de cadenas de suministro y control de calidad en industrias.", "u": ["UG", "ESPOL", "UCSG"], "i": {"trata": "Mejora los procesos de producción y de servicios para hacerlos más eficientes, seguros y de mejor calidad.", "perfil": "Organizado, práctico y orientado a resultados, con visión de conjunto y facilidad para liderar equipos.", "hab": ["Gestión de procesos", "Liderazgo", "Análisis de costos", "Resolución de problemas", "Trabajo en equipo"], "donde": ["Fábricas e industrias", "Empresas de logística", "Hospitales y servicios", "Consultoras", "Empresas públicas"], "cargos": ["Jefe/a de producción", "Analista de calidad", "Coordinador/a de logística", "Consultor/a de procesos"], "mat": ["Investigación de operaciones", "Control de calidad", "Logística", "Seguridad industrial", "Costos"]}}, {"g": "tec5", "a": "tech", "n": "Ingeniería Civil", "d": "5 años", "m": "Presencial", "s": "$950 - $2,000", "t": "Diseño, planificación y supervisión de infraestructura urbana, carreteras, puentes y edificaciones.", "u": ["UG", "UCSG", "ESPOL"], "i": {"trata": "Diseña, construye y supervisa obras como edificios, carreteras, puentes y sistemas de agua.", "perfil": "Responsable y metódico, con gusto por los cálculos y por el trabajo en campo.", "hab": ["Cálculo estructural", "Lectura de planos", "Gestión de obras", "Trabajo bajo presión", "Seguridad en obra"], "donde": ["Constructoras", "Municipios y entidades públicas", "Consultoras de ingeniería", "Empresas de energía y petróleo", "Ejercicio independiente"], "cargos": ["Residente de obra", "Diseñador/a estructural", "Fiscalizador/a", "Gerente de proyectos"], "mat": ["Estática y resistencia de materiales", "Hormigón armado", "Topografía", "Hidráulica", "Construcción"]}}, {"g": "tec6", "a": "tech", "n": "Ingeniería en Mecatrónica y Robótica", "d": "4,5 años", "m": "Presencial", "s": "$900 - $1,900", "t": "Integración de mecánica, electrónica y programación para la automatización industrial.", "u": ["ESPOL", "UPS"], "i": {"trata": "Une mecánica, electrónica y programación para diseñar máquinas y sistemas automáticos.", "perfil": "Creativo y práctico, le gusta armar, programar y probar cosas que se mueven.", "hab": ["Electrónica", "Programación de controladores", "Diseño mecánico", "Resolución de problemas", "Trabajo en equipo"], "donde": ["Industria manufacturera", "Empresas de automatización", "Agroindustria", "Centros de investigación", "Emprendimientos tecnológicos"], "cargos": ["Ingeniero/a de automatización", "Técnico/a en robótica", "Diseñador/a de sistemas de control", "Ingeniero/a de mantenimiento"], "mat": ["Circuitos eléctricos", "Sistemas de control", "Programación", "Mecánica de máquinas", "Sensores y actuadores"]}}, {"g": "salud1", "a": "health", "n": "Medicina General", "d": "6 años", "m": "Presencial", "s": "$1,000 - $2,400", "t": "Diagnóstico, tratamiento y prevención de enfermedades en el sistema público y privado de salud.", "u": ["UG", "UEES", "UCSG"], "i": {"trata": "Previene, diagnostica y trata enfermedades, y acompaña a los pacientes y a sus familias.", "perfil": "Empático, disciplinado y resistente: capaz de estudiar mucho y mantener la calma bajo presión.", "hab": ["Razonamiento clínico", "Empatía", "Comunicación con pacientes", "Manejo del estrés", "Trabajo en equipo"], "donde": ["Hospitales y clínicas", "Centros de salud", "Consultorio propio", "Investigación y docencia", "Organismos de salud pública"], "cargos": ["Médico/a de atención primaria", "Médico/a rural", "Médico/a de emergencias", "Investigador/a clínico/a (con posgrado)"], "mat": ["Anatomía", "Fisiología", "Farmacología", "Patología", "Internado hospitalario"]}}, {"g": "salud2", "a": "health", "n": "Enfermería", "d": "4 años", "m": "Presencial", "s": "$750 - $1,300", "t": "Cuidado integral del paciente, asistencia en procedimientos médicos y gestión hospitalaria.", "u": ["UG", "UBE", "UCSG"], "i": {"trata": "Cuida a los pacientes, ejecuta procedimientos de salud y apoya la prevención y la educación sanitaria.", "perfil": "Compasivo, ordenado y resistente, con verdadera vocación de servicio.", "hab": ["Cuidado del paciente", "Atención al detalle", "Comunicación", "Trabajo en equipo", "Manejo del estrés"], "donde": ["Hospitales y clínicas", "Centros de salud", "Geriátricos y atención domiciliaria", "Empresas (salud ocupacional)", "Instituciones educativas"], "cargos": ["Enfermero/a asistencial", "Enfermero/a de cuidados intensivos (con especialización)", "Coordinador/a de enfermería", "Educador/a en salud"], "mat": ["Fundamentos de enfermería", "Anatomía y fisiología", "Farmacología", "Salud comunitaria", "Prácticas clínicas"]}}, {"g": "salud3", "a": "health", "n": "Odontología", "d": "5 años", "m": "Presencial", "s": "$850 - $1,800", "t": "Prevención, diagnóstico y tratamiento de la salud bucodental y estética dental.", "u": ["UG", "UEES", "UCSG"], "i": {"trata": "Previene, diagnostica y trata enfermedades de dientes, encías y boca, y cuida la estética dental.", "perfil": "Cuidadoso, con buena motricidad fina y trato amable con las personas.", "hab": ["Destreza manual", "Atención al detalle", "Comunicación con pacientes", "Gestión de consultorio", "Paciencia"], "donde": ["Consultorio propio", "Clínicas dentales", "Hospitales y centros de salud", "Docencia", "Empresas de insumos odontológicos"], "cargos": ["Odontólogo/a general", "Ortodoncista (con especialización)", "Endodoncista (con especialización)", "Director/a de clínica"], "mat": ["Anatomía dental", "Operatoria", "Cirugía oral", "Periodoncia", "Prótesis"]}}, {"g": "salud4", "a": "health", "n": "Psicología Clínica", "d": "4 años", "m": "Presencial / En línea", "s": "$700 - $1,400", "t": "Evaluación del comportamiento humano, terapia emocional y diagnóstico de salud mental.", "u": ["UG", "ECOTEC", "UCSG", "UTPL"], "i": {"trata": "Estudia la conducta y las emociones para evaluar, acompañar y tratar problemas de salud mental.", "perfil": "Empático, buen oyente y con criterio ético; capaz de mantener límites profesionales y cuidar su propio bienestar.", "hab": ["Escucha activa", "Empatía", "Ética y confidencialidad", "Análisis", "Manejo de las propias emociones"], "donde": ["Consultorio propio", "Hospitales y centros de salud", "Instituciones educativas", "Empresas (talento humano)", "Fundaciones y ONG"], "cargos": ["Psicólogo/a clínico/a", "Psicólogo/a educativo/a", "Orientador/a vocacional", "Psicólogo/a organizacional"], "mat": ["Psicología del desarrollo", "Psicopatología", "Evaluación psicológica", "Psicoterapia", "Estadística aplicada"]}}, {"g": "salud5", "a": "health", "n": "Fisioterapia y Rehabilitación", "d": "4 años", "m": "Presencial", "s": "$700 - $1,350", "t": "Tratamiento de lesiones neuromusculares y rehabilitación física mediante terapias especializadas.", "u": ["UBE", "UEES", "UG"], "i": {"trata": "Recupera el movimiento y la funcionalidad de personas con lesiones o enfermedades mediante terapias y ejercicio.", "perfil": "Activo, paciente y motivador, con gusto por el trabajo físico y el trato directo.", "hab": ["Valoración física", "Empatía", "Motivación al paciente", "Conocimiento del cuerpo", "Constancia"], "donde": ["Centros de rehabilitación", "Hospitales y clínicas", "Clubes y equipos deportivos", "Consultorio propio", "Atención domiciliaria"], "cargos": ["Fisioterapeuta", "Terapeuta deportivo/a", "Especialista en rehabilitación neurológica (con especialización)", "Docente"], "mat": ["Anatomía", "Biomecánica", "Kinesiología", "Electroterapia", "Rehabilitación"]}}, {"g": "salud6", "a": "health", "n": "Biotecnología", "d": "4 años", "m": "Presencial", "s": "$850 - $1,600", "t": "Aplicación de procesos biológicos y genéticos en la industria farmacéutica, agrícola y ambiental.", "u": ["ESPOL", "UEES"], "i": {"trata": "Aplica procesos biológicos y genéticos para crear productos y soluciones en salud, agricultura y ambiente.", "perfil": "Curioso y riguroso, con gusto por el laboratorio y la investigación.", "hab": ["Trabajo de laboratorio", "Pensamiento científico", "Análisis de datos", "Rigor y orden", "Redacción científica"], "donde": ["Laboratorios de investigación", "Industria farmacéutica", "Agroindustria", "Empresas de alimentos", "Instituciones ambientales"], "cargos": ["Investigador/a", "Técnico/a de laboratorio", "Analista de control de calidad", "Especialista en bioprocesos"], "mat": ["Biología molecular", "Genética", "Microbiología", "Bioquímica", "Bioprocesos"]}}, {"g": "negocios1", "a": "business", "n": "Administración de Empresas", "d": "4 años", "m": "Presencial / En línea", "s": "$800 - $1,600", "t": "Planificación estratégica, gestión de recursos, toma de decisiones y dirección empresarial.", "u": ["ECOTEC", "UG", "UCSG", "UEES"], "i": {"trata": "Planifica, organiza y dirige los recursos de una organización para alcanzar sus metas.", "perfil": "Líder natural, organizado y con visión estratégica.", "hab": ["Liderazgo", "Planificación", "Toma de decisiones", "Comunicación", "Análisis financiero básico"], "donde": ["Empresas privadas", "Instituciones públicas", "Emprendimientos propios", "ONG y fundaciones", "Consultoras"], "cargos": ["Gerente o administrador/a", "Jefe/a de área", "Analista de gestión", "Emprendedor/a"], "mat": ["Contabilidad", "Marketing", "Finanzas", "Gestión del talento humano", "Planeación estratégica"]}}, {"g": "negocios2", "a": "business", "n": "Marketing Digital y Comercio Electrónico", "d": "4 años", "m": "Presencial / En línea", "s": "$800 - $1,750", "t": "Estrategias de posicionamiento en redes sociales, campañas publicitarias web y gestión de ventas digitales.", "u": ["ECOTEC", "UEES", "UCSG"], "i": {"trata": "Diseña estrategias para atraer clientes y vender en internet, redes sociales y tiendas en línea.", "perfil": "Creativo, analítico y siempre al día con las tendencias digitales.", "hab": ["Creatividad", "Analítica web", "Redacción persuasiva", "Gestión de campañas", "Adaptabilidad"], "donde": ["Agencias de publicidad", "Empresas de comercio electrónico", "Departamentos de marketing", "Medios y plataformas digitales", "Freelance o emprendimiento"], "cargos": ["Community manager", "Especialista en publicidad digital", "Gerente de e-commerce", "Analista de marketing"], "mat": ["Marketing estratégico", "Publicidad digital", "Analítica web", "Comportamiento del consumidor", "Comercio electrónico"]}}, {"g": "negocios3", "a": "business", "n": "Finanzas y Contabilidad", "d": "4 años", "m": "Presencial / En línea", "s": "$750 - $1,500", "t": "Gestión de presupuestos, auditoría de estados financieros, inversiones y análisis de riesgos.", "u": ["UG", "ECOTEC", "UCSG"], "i": {"trata": "Registra, analiza y gestiona el dinero de empresas y personas, y vela por el cumplimiento de normas tributarias.", "perfil": "Ordenado, detallista y ético, cómodo trabajando con números.", "hab": ["Análisis numérico", "Atención al detalle", "Ética", "Manejo de herramientas financieras", "Planificación"], "donde": ["Bancos y cooperativas", "Empresas de todos los sectores", "Firmas de auditoría", "Instituciones públicas", "Consultorio contable propio"], "cargos": ["Contador/a", "Analista financiero/a", "Auditor/a", "Tesorero/a"], "mat": ["Contabilidad financiera", "Costos", "Tributación", "Auditoría", "Matemática financiera"]}}, {"g": "negocios4", "a": "business", "n": "Negocios Internacionales", "d": "4 años", "m": "Presencial", "s": "$850 - $1,800", "t": "Comercio exterior, importación, exportación, logística global y acuerdos de libre comercio.", "u": ["ECOTEC", "UEES", "UCSG", "UG"], "i": {"trata": "Gestiona el comercio entre países: exportaciones, importaciones, logística y acuerdos comerciales.", "perfil": "Curioso por otras culturas, buen negociador y con interés en los idiomas.", "hab": ["Negociación", "Idiomas", "Conocimiento aduanero y logístico", "Adaptación cultural", "Análisis de mercados"], "donde": ["Empresas exportadoras e importadoras", "Agencias de aduana y logística", "Cámaras de comercio", "Entidades públicas de comercio exterior", "Multinacionales"], "cargos": ["Analista de comercio exterior", "Agente de carga y logística", "Gerente de exportaciones", "Consultor/a de negocios internacionales"], "mat": ["Comercio internacional", "Logística", "Legislación aduanera", "Finanzas internacionales", "Negociación"]}}, {"g": "negocios5", "a": "business", "n": "Gestión de Talento Humano", "d": "4 años", "m": "Presencial / En línea", "s": "$700 - $1,400", "t": "Reclutamiento de personal, desarrollo organizacional, clima laboral y nómina empresarial.", "u": ["ECOTEC", "UG", "UTEG"], "i": {"trata": "Atrae, desarrolla y cuida a las personas de una organización, y gestiona el clima laboral y la nómina.", "perfil": "Empático, justo y buen comunicador.", "hab": ["Comunicación", "Empatía", "Resolución de conflictos", "Conocimiento laboral", "Organización"], "donde": ["Departamentos de recursos humanos", "Consultoras de selección", "Empresas de todos los tamaños", "Instituciones públicas", "Emprendimientos propios"], "cargos": ["Analista de talento humano", "Reclutador/a", "Jefe/a de nómina", "Coordinador/a de capacitación"], "mat": ["Psicología organizacional", "Derecho laboral", "Selección de personal", "Capacitación y desarrollo", "Compensaciones"]}}, {"g": "negocios6", "a": "business", "n": "Gastronomía y Administración Hotelera", "d": "4 años", "m": "Presencial", "s": "$650 - $1,300", "t": "Arte culinario, dirección de restaurantes, administración turística y gestión de eventos.", "u": ["UEES", "UG", "ECOTEC"], "i": {"trata": "Combina cocina, servicio y gestión para dirigir restaurantes, hoteles y eventos.", "perfil": "Creativo, disciplinado y con vocación de servicio, capaz de trabajar en horarios exigentes.", "hab": ["Técnicas culinarias", "Servicio al cliente", "Gestión de costos", "Liderazgo de equipos", "Creatividad"], "donde": ["Restaurantes y hoteles", "Empresas de eventos y catering", "Turismo y cruceros", "Emprendimiento propio", "Industria de alimentos"], "cargos": ["Chef", "Jefe/a de cocina", "Administrador/a hotelero/a", "Organizador/a de eventos"], "mat": ["Técnicas culinarias", "Gestión hotelera", "Costos de alimentos y bebidas", "Higiene y seguridad alimentaria", "Servicio y protocolo"]}}, {"g": "arte1", "a": "art", "n": "Diseño Gráfico y Comunicación Visual", "d": "4 años", "m": "Presencial / En línea", "s": "$700 - $1,400", "t": "Creación de marcas, ilustración digital, publicidad visual y contenido multimedia.", "u": ["UCSG", "UEES", "ECOTEC", "UG"], "i": {"trata": "Crea mensajes visuales: marcas, publicidad, ilustraciones y contenido digital.", "perfil": "Creativo, observador y detallista, abierto a recibir críticas.", "hab": ["Creatividad", "Dominio de software de diseño", "Tipografía y color", "Comunicación visual", "Gestión del tiempo"], "donde": ["Agencias de publicidad", "Estudios de diseño", "Departamentos de comunicación", "Medios digitales", "Freelance"], "cargos": ["Diseñador/a gráfico/a", "Director/a de arte", "Diseñador/a de marca", "Ilustrador/a digital"], "mat": ["Teoría del color", "Tipografía", "Diseño editorial", "Ilustración digital", "Branding"]}}, {"g": "arte2", "a": "art", "n": "Diseño de Interiores y Espacios", "d": "4 años", "m": "Presencial", "s": "$750 - $1,500", "t": "Planificación estética y funcional de ambientes comerciales, residenciales y corporativos.", "u": ["UCSG", "UEES"], "i": {"trata": "Planifica y decora espacios para que sean funcionales, cómodos y estéticos.", "perfil": "Sensible a la estética, ordenado y con buen trato con los clientes.", "hab": ["Sentido del espacio", "Dibujo y modelado 3D", "Creatividad", "Atención al cliente", "Gestión de proyectos"], "donde": ["Estudios de diseño", "Constructoras e inmobiliarias", "Tiendas de mobiliario", "Ejercicio independiente", "Escenografía y eventos"], "cargos": ["Diseñador/a de interiores", "Proyectista", "Decorador/a", "Coordinador/a de proyectos de interiorismo"], "mat": ["Dibujo técnico", "Diseño de espacios", "Materiales", "Iluminación", "Modelado 3D"]}}, {"g": "arte3", "a": "art", "n": "Arquitectura", "d": "5 años", "m": "Presencial", "s": "$900 - $1,900", "t": "Diseño arquitectónico, maquetación 3D, planificación urbana y diseño sostenible.", "u": ["UG", "UCSG", "UEES"], "i": {"trata": "Diseña edificios y espacios urbanos considerando función, estética, seguridad y sostenibilidad.", "perfil": "Creativo y técnico a la vez, con visión espacial y perseverancia.", "hab": ["Diseño espacial", "Dibujo y modelado 3D", "Conocimiento de normativa", "Gestión de proyectos", "Trabajo en equipo"], "donde": ["Estudios de arquitectura", "Constructoras", "Municipios y entidades públicas", "Ejercicio independiente", "Empresas inmobiliarias"], "cargos": ["Arquitecto/a proyectista", "Director/a de obra", "Urbanista", "Fiscalizador/a"], "mat": ["Taller de diseño", "Historia de la arquitectura", "Estructuras", "Construcción", "Urbanismo"]}}, {"g": "arte4", "a": "art", "n": "Producción Audiovisual y Cine", "d": "4 años", "m": "Presencial", "s": "$700 - $1,500", "t": "Edición de video, producción cinematográfica, dirección de fotografía y sonido digital.", "u": ["UARTS", "UEES", "UCSG"], "i": {"trata": "Crea contenido en video, cine, televisión y plataformas digitales, desde la idea hasta la edición.", "perfil": "Creativo, narrador y trabajador en equipo, con resistencia a los horarios largos.", "hab": ["Narrativa visual", "Edición de video", "Dirección y fotografía", "Trabajo en equipo", "Gestión de proyectos"], "donde": ["Productoras audiovisuales", "Canales de TV y plataformas", "Agencias de publicidad", "Medios digitales", "Freelance"], "cargos": ["Productor/a audiovisual", "Editor/a de video", "Director/a de fotografía", "Guionista"], "mat": ["Guion", "Fotografía", "Edición y posproducción", "Producción", "Sonido"]}}, {"g": "arte5", "a": "art", "n": "Desarrollo de Videojuegos y Animación 3D", "d": "4 años", "m": "Presencial / En línea", "s": "$850 - $1,800", "t": "Modelado tridimensional, animación digital, diseño de entornos virtuales y programación de juegos.", "u": ["ECOTEC", "UEES"], "i": {"trata": "Crea personajes, mundos y mecánicas para videojuegos y animaciones.", "perfil": "Creativo y técnico a la vez, apasionado por los juegos y por contar historias.", "hab": ["Modelado 3D", "Programación básica", "Narrativa", "Trabajo en equipo", "Creatividad"], "donde": ["Estudios de videojuegos", "Estudios de animación", "Agencias de publicidad", "Realidad virtual y simulación", "Freelance"], "cargos": ["Diseñador/a de videojuegos", "Animador/a 3D", "Artista de entornos", "Programador/a de juegos"], "mat": ["Modelado 3D", "Animación", "Motores de juego", "Diseño de juegos", "Narrativa interactiva"]}}, {"g": "arte6", "a": "art", "n": "Diseño de Modas y Textil", "d": "4 años", "m": "Presencial", "s": "$650 - $1,300", "t": "Patronaje, ilustración de vestuario, gestión de marcas de moda y tendencias textiles.", "u": ["UEES", "UG"], "i": {"trata": "Diseña prendas y colecciones, y gestiona su producción y venta.", "perfil": "Creativo, observador de tendencias y con buen sentido del color.", "hab": ["Dibujo de moda", "Patronaje", "Conocimiento de textiles", "Creatividad", "Gestión de marca"], "donde": ["Marcas de moda", "Empresas textiles", "Talleres y boutiques propias", "Medios de moda", "Retail"], "cargos": ["Diseñador/a de moda", "Patronista", "Estilista", "Gerente de marca"], "mat": ["Dibujo de moda", "Patronaje", "Textiles", "Confección", "Historia de la moda"]}}, {"g": "dere1", "a": "social", "n": "Derecho y Jurisprudencia", "d": "4,5 a 5 años", "m": "Presencial / Híbrida", "s": "$850 - $2,000", "t": "Litigio constitucional, derecho penal, corporativo, laboral y defensa jurídica integral.", "u": ["UG", "UCSG", "ECOTEC", "UEES"], "i": {"trata": "Estudia las leyes y su aplicación para defender derechos, resolver conflictos y asesorar.", "perfil": "Analítico, buen orador y con fuerte sentido de la justicia y la ética.", "hab": ["Argumentación", "Redacción jurídica", "Lectura crítica", "Oratoria", "Ética"], "donde": ["Estudios jurídicos", "Instituciones públicas y judiciales", "Empresas (asesoría legal)", "Notarías", "Organizaciones de derechos"], "cargos": ["Abogado/a litigante", "Asesor/a jurídico/a", "Juez/a o fiscal (por concurso)", "Notario/a (por concurso)"], "mat": ["Derecho constitucional", "Derecho civil", "Derecho penal", "Derecho laboral", "Derecho procesal"]}}, {"g": "dere2", "a": "social", "n": "Periodismo y Comunicación Social", "d": "4 años", "m": "Presencial / En línea", "s": "$650 - $1,350", "t": "Redacción periodística, medios digitales, comunicación corporativa y relaciones públicas.", "u": ["UG", "UCSG", "UEES", "ECOTEC"], "i": {"trata": "Investiga, redacta y difunde información en medios y plataformas, y gestiona la comunicación de organizaciones.", "perfil": "Curioso, crítico y con buena redacción y oratoria.", "hab": ["Redacción", "Investigación", "Oratoria", "Manejo de medios digitales", "Ética informativa"], "donde": ["Medios de comunicación", "Agencias de comunicación", "Relaciones públicas", "Instituciones públicas", "Medios digitales propios"], "cargos": ["Periodista", "Productor/a de contenido", "Relacionista público/a", "Comunicador/a institucional"], "mat": ["Redacción periodística", "Investigación", "Comunicación digital", "Radio y televisión", "Ética y legislación de medios"]}}, {"g": "dere3", "a": "social", "n": "Relaciones Internacionales y Diplomacia", "d": "4 años", "m": "Presencial", "s": "$800 - $1,700", "t": "Análisis político global, organismos internacionales, acuerdos bilaterales y misiones diplomáticas.", "u": ["UEES", "ECOTEC"], "i": {"trata": "Analiza la política y la economía global, y gestiona las relaciones entre países y organismos internacionales.", "perfil": "Culto, diplomático y con interés en los idiomas.", "hab": ["Idiomas", "Análisis político", "Negociación", "Redacción de informes", "Adaptabilidad cultural"], "donde": ["Cancillería y servicio exterior", "Organismos internacionales", "ONG internacionales", "Empresas multinacionales", "Centros de investigación"], "cargos": ["Diplomático/a (por concurso)", "Analista internacional", "Oficial de cooperación", "Consultor/a en comercio exterior"], "mat": ["Teoría de las relaciones internacionales", "Derecho internacional", "Economía internacional", "Política exterior", "Idiomas"]}}, {"g": "dere4", "a": "social", "n": "Pedagogía y Educación Básica", "d": "4 años", "m": "Presencial / En línea", "s": "$650 - $1,200", "t": "Metodologías de enseñanza, educación inclusiva y formación pedagógica en instituciones educativas.", "u": ["UG", "UTPL", "UBE"], "i": {"trata": "Forma y acompaña a niños y adolescentes, diseñando experiencias de aprendizaje.", "perfil": "Paciente, creativo y con vocación de enseñar.", "hab": ["Comunicación", "Paciencia", "Planificación de clases", "Creatividad", "Manejo de grupos"], "donde": ["Escuelas y colegios", "Centros de educación inicial", "Fundaciones educativas", "Plataformas de educación en línea", "Instituciones del sistema educativo"], "cargos": ["Docente de educación básica", "Coordinador/a pedagógico/a", "Diseñador/a de material educativo", "Orientador/a escolar (con formación)"], "mat": ["Didáctica", "Psicología del aprendizaje", "Currículo", "Evaluación educativa", "Prácticas docentes"]}}, {"g": "dere5", "a": "social", "n": "Trabajo Social y Gestión Comunitaria", "d": "4 años", "m": "Presencial / En línea", "s": "$600 - $1,150", "t": "Atención a sectores vulnerables, gestión de proyectos de desarrollo social e intervención comunitaria.", "u": ["UG", "UTPL"], "i": {"trata": "Acompaña a personas, familias y comunidades para mejorar su bienestar y que accedan a sus derechos.", "perfil": "Solidario, empático y comprometido con la comunidad.", "hab": ["Empatía", "Trabajo comunitario", "Gestión de casos", "Comunicación", "Resolución de conflictos"], "donde": ["Entidades públicas de inclusión social", "ONG y fundaciones", "Hospitales y escuelas", "Gobiernos locales", "Organismos de cooperación"], "cargos": ["Trabajador/a social", "Gestor/a de proyectos sociales", "Coordinador/a comunitario/a", "Consultor/a social"], "mat": ["Teorías del trabajo social", "Políticas sociales", "Intervención comunitaria", "Investigación social", "Familia y comunidad"]}}, {"g": "dere6", "a": "social", "n": "Criminología y Ciencias Forenses", "d": "4 años", "m": "Presencial", "s": "$800 - $1,600", "t": "Análisis de conducta criminal, peritaje judicial, criminalística e investigación de la escena del delito.", "u": ["UEES", "ECOTEC"], "i": {"trata": "Estudia el delito, sus causas y las pruebas para apoyar la investigación y la justicia.", "perfil": "Analítico, observador y con gran rigor ético.", "hab": ["Observación", "Análisis", "Rigor y ética", "Redacción de informes", "Trabajo bajo presión"], "donde": ["Policía y entidades de investigación", "Fiscalía y sistema judicial", "Laboratorios forenses", "Empresas de seguridad", "Consultorías"], "cargos": ["Perito/a", "Investigador/a criminal", "Analista criminológico/a", "Consultor/a de seguridad"], "mat": ["Criminología", "Criminalística", "Medicina legal", "Derecho penal", "Psicología criminal"]}}];
+const AREAS = {
+  tech:     { name: 'Tecnología e ingenierías', short: 'Tecnología', icon: 'fa-microchip' },
+  health:   { name: 'Ciencias de la salud', short: 'Salud', icon: 'fa-heart-pulse' },
+  business: { name: 'Negocios y finanzas', short: 'Negocios', icon: 'fa-chart-line' },
+  art:      { name: 'Arte y diseño', short: 'Arte y diseño', icon: 'fa-palette' },
+  social:   { name: 'Derecho y sociales', short: 'Derecho y sociales', icon: 'fa-scale-balanced' }
+};
+const UNI_PAGES = { ESPOL:'universidad-espol.html', UG:'universidad-ug.html', UCSG:'universidad-ucsg.html', UEES:'universidad-uees.html', ECOTEC:'universidad-ecotec.html', UBE:'universidad-ube.html' };
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const grid = $('grid-carreras'), count = $('count'), search = $('input-search'), filters = $('filters'), dlg = $('dlg');
+let selected = 'all', shown = DATA.map((_, i) => i), cur = -1;
+
+const opts = [['all', 'Todas', DATA.length]].concat(Object.keys(AREAS).map(k => [k, AREAS[k].short, DATA.filter(d => d.a === k).length]));
+filters.innerHTML = opts.map(([k, l, n]) => `<button type="button" class="filter-btn" data-area="${k}" aria-pressed="${k === 'all'}">${l} (${n})</button>`).join('');
+filters.addEventListener('click', e => {
+  const b = e.target.closest('.filter-btn'); if (!b) return;
+  selected = b.dataset.area;
+  filters.querySelectorAll('.filter-btn').forEach(x => x.setAttribute('aria-pressed', x === b));
+  render();
+});
+search.addEventListener('input', render);
+
+const uniLink = u => UNI_PAGES[u] ? `<a href="${UNI_PAGES[u]}">${u}</a>` : `<span>${u}</span>`;
+
+function render(){
+  const q = norm(search.value.trim());
+  shown = [];
+  DATA.forEach((c, i) => {
+    const f = c.i;
+    const hay = norm([c.n, c.t, c.u.join(' '), AREAS[c.a].name, f.trata, f.perfil, f.hab.join(' '), f.cargos.join(' '), f.donde.join(' '), f.mat.join(' ')].join(' '));
+    if ((selected === 'all' || c.a === selected) && (!q || hay.includes(q))) shown.push(i);
+  });
+  count.textContent = shown.length + (shown.length === 1 ? ' carrera' : ' carreras');
+  if (!shown.length) {
+    grid.innerHTML = '<div class="empty"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>No encontramos carreras con esa búsqueda. Prueba con otra palabra o elige «Todas».</div>';
+    return;
+  }
+  grid.innerHTML = shown.map((i, k) => {
+    const c = DATA[i], A = AREAS[c.a];
+    return `<article class="card reveal" style="--d:${(k % 3) * 90}ms">
+      <div class="c-img"><i class="fa-solid ${A.icon}" aria-hidden="true"></i>${cimg(c.g, true)}<span class="area"><i class="fa-solid ${A.icon}" aria-hidden="true"></i>${A.name}</span></div>
+      <div class="c-body">
+        <h3>${c.n}</h3>
+        <p class="desc">${c.t}</p>
+        <dl class="meta">
+          <div><dt>Duración</dt><dd>${c.d}</dd></div>
+          <div><dt>Modalidad</dt><dd>${c.m}</dd></div>
+          <div><dt>Sueldo referencial</dt><dd>${c.s}</dd></div>
+        </dl>
+        <button type="button" class="btn btn-ghost" data-i="${i}"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Ver información completa</button>
+      </div>
+    </article>`;
+  }).join('');
+  watch();
+}
+grid.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) openC(+b.dataset.i); });
+
+const li = a => a.map(x => `<li>${x}</li>`).join('');
+const pills = (a, alt) => `<div class="pills${alt ? ' alt' : ''}">${a.map(x => `<span>${x}</span>`).join('')}</div>`;
+
+function openC(i){
+  cur = i;
+  const c = DATA[i], f = c.i, A = AREAS[c.a];
+  dlg.innerHTML = `
+    <div class="m-head">
+      ${cimg(c.g, false, 'm-img')}
+      <span class="area"><i class="fa-solid ${A.icon}" aria-hidden="true"></i>${A.name}</span>
+      <h2 id="dlgTitle">${c.n}</h2>
+      <button type="button" class="m-close" data-act="close" aria-label="Cerrar"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+    </div>
+    <div class="m-body">
+      <section class="full"><h3><i class="fa-solid fa-circle-question" aria-hidden="true"></i>¿De qué trata?</h3><p>${f.trata}</p></section>
+      <section class="full"><div class="quick">
+        <div><small>Duración</small><b>${c.d}</b></div><div><small>Modalidad</small><b>${c.m}</b></div><div><small>Sueldo referencial</small><b>${c.s}</b></div>
+      </div></section>
+      <section><h3><i class="fa-solid fa-user-check" aria-hidden="true"></i>Perfil del profesional</h3><p>${f.perfil}</p></section>
+      <section><h3><i class="fa-solid fa-bolt" aria-hidden="true"></i>Habilidades clave</h3>${pills(f.hab)}</section>
+      <section><h3><i class="fa-solid fa-building" aria-hidden="true"></i>¿Dónde trabaja?</h3><ul class="ticks">${li(f.donde)}</ul></section>
+      <section><h3><i class="fa-solid fa-briefcase" aria-hidden="true"></i>Cargos frecuentes</h3><ul class="ticks">${li(f.cargos)}</ul></section>
+      <section class="full"><h3><i class="fa-solid fa-book-open" aria-hidden="true"></i>Materias que verás (referencial)</h3>${pills(f.mat, true)}</section>
+      <section class="full"><h3><i class="fa-solid fa-building-columns" aria-hidden="true"></i>Dónde estudiarla</h3><div class="pills">${c.u.map(uniLink).join('')}</div></section>
+      <p class="m-disc">Es una guía general: las mallas, los cargos y los sueldos cambian según la universidad, la experiencia y el mercado. Confirma los detalles con cada institución.</p>
+    </div>
+    <div class="m-foot">
+      <button type="button" class="btn btn-ghost" data-act="prev"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Anterior</button>
+      <a class="btn btn-primary" href="test.html"><i class="fa-solid fa-clipboard-question" aria-hidden="true"></i> ¿Es para mí? Haz el test</a>
+      <button type="button" class="btn btn-ghost" data-act="next">Siguiente <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+    </div>`;
+  dlg.setAttribute('aria-labelledby', 'dlgTitle');
+  if (!dlg.open) { dlg.showModal(); document.body.style.overflow = 'hidden'; }
+  dlg.querySelector('.m-body').scrollTop = 0;
+  history.replaceState(null, '', '#c' + (i + 1));
+}
+dlg.addEventListener('click', e => {
+  if (e.target === dlg) { dlg.close(); return; }
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  if (b.dataset.act === 'close') dlg.close();
+  else {
+    const list = shown.length ? shown : DATA.map((_, i) => i);
+    const p = list.indexOf(cur);
+    const n = b.dataset.act === 'next' ? (p + 1) % list.length : (p - 1 + list.length) % list.length;
+    openC(list[p < 0 ? 0 : n]);
+  }
+});
+dlg.addEventListener('close', () => { document.body.style.overflow = ''; history.replaceState(null, '', location.pathname + location.search); });
+
+render();
+const m = location.hash.match(/^#c(\d+)$/);
+if (m && DATA[+m[1] - 1]) openC(+m[1] - 1);
+addEventListener('hashchange', () => { const h = location.hash.match(/^#c(\d+)$/); if (h && DATA[+h[1] - 1]) openC(+h[1] - 1); });
+
+</script>
+</body>
+</html>

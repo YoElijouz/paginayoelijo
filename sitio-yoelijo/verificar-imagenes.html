@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Verificar imágenes | YoElijo</title>
+<script>
+const EXTS_ALL = ['jpg', 'jpeg', 'png', 'webp', 'JPG', 'JPEG', 'PNG', 'WEBP'];
+function findImg(path){
+  return new Promise(res => { let k = 0; (function t(){
+    if (k >= EXTS_ALL.length) return res(null);
+    const im = new Image(); im.onload = () => res(im.src); im.onerror = () => { k++; t(); }; im.src = path + '.' + EXTS_ALL[k];
+  })(); });
+}
+</script>
+<style>
+:root{--navy:#0a2e5b;--turq:#30cf8f;--green:#0e7f58;--line:#d9e6e1;--bg:#f4f9f7;--ink:#17233a;--red:#b42318}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+header{background:var(--navy);color:#fff;padding:22px 20px}
+header h1{margin:0;font-size:1.5rem}
+header h1 span{color:var(--turq)}
+header p{margin:6px 0 0;color:#cfdcec}
+main{max-width:980px;margin:0 auto;padding:24px 20px 60px}
+.sum{display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:22px}
+.sum b{font-size:1.4rem}
+.ok{color:var(--green)}.bad{color:var(--red)}
+.sum label{margin-left:auto;display:flex;gap:8px;align-items:center;cursor:pointer}
+h2{font-size:1.15rem;color:var(--navy);margin:28px 0 10px}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+td{padding:8px 12px;border-bottom:1px solid var(--line);font-size:.95rem;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td.t{width:64px}
+td.t img{width:52px;height:34px;object-fit:cover;border-radius:6px;display:block}
+code{background:#eef4f2;padding:2px 6px;border-radius:6px;font-size:.88rem}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.82rem;font-weight:600}
+.pill.ok{background:#daf7ec;color:var(--green)}.pill.bad{background:#fde8e6;color:var(--red)}.pill.warn{background:#fff3d6;color:#8a5a00}
+.tip{background:#fff;border-left:5px solid var(--turq);border-radius:10px;padding:14px 18px;margin:0 0 18px;font-size:.95rem}
+a{color:var(--green);font-weight:600}
+</style>
+</head>
+<body>
+<header><h1>Yo<span>Elijo</span> · Verificador de imágenes</h1><p>Comprueba, en la página ya publicada, qué fotos se encuentran y cuáles faltan.</p></header>
+<main>
+  <div class="tip">Abre esta página desde el enlace <b>publicado</b> (por ejemplo <code>https://tuusuario.github.io/turepositorio/verificar-imagenes.html</code>), no desde tu computador: así ves lo mismo que verán tus visitantes. Las rutas son relativas a esta carpeta: <code>img/</code> debe estar junto a este archivo.</div>
+  <div class="sum" id="sum">Revisando…</div>
+  <div id="out"></div>
+  <p><a href="inicio.html">← Volver al sitio</a></p>
+</main>
+<script>
+const GROUPS = [["Fotos de las universidades (tarjetas, banners y galerías)", "img/", [["espol.1", "ESPOL · foto 1"], ["espol.2", "ESPOL · foto 2"], ["espol.3", "ESPOL · foto 3"], ["espol.4", "ESPOL · foto 4"], ["ug.1", "UG · foto 1"], ["ug.2", "UG · foto 2"], ["ug.3", "UG · foto 3"], ["ug.4", "UG · foto 4"], ["ucsg.1", "UCSG · foto 1"], ["ucsg.2", "UCSG · foto 2"], ["ucsg.3", "UCSG · foto 3"], ["ucsg.4", "UCSG · foto 4"], ["uees.1", "UEES · foto 1"], ["uees.2", "UEES · foto 2"], ["uees.3", "UEES · foto 3"], ["uees.4", "UEES · foto 4"], ["ecotec.1", "ECOTEC · foto 1"], ["ecotec.2", "ECOTEC · foto 2"], ["ecotec.3", "ECOTEC · foto 3"], ["ecotec.4", "ECOTEC · foto 4"], ["ube.1", "UBE · foto 1"], ["ube.2", "UBE · foto 2"], ["ube.3", "UBE · foto 3"], ["ube.4", "UBE · foto 4"]]], ["Fotos de las 5 áreas (inicio y banner de Carreras)", "img/", [["area-tecnologia", "Tecnología e ingenierías"], ["area-salud", "Ciencias de la salud"], ["area-negocios", "Negocios y finanzas"], ["area-diseno", "Arte y diseño"], ["area-derecho", "Derecho y sociales"]]], ["Fotos de las 30 carreras", "img/carreras/", [["tec1", "Ingeniería en Sistemas e Informática"], ["tec2", "Ingeniería en Ciberseguridad"], ["tec3", "Ciencia de Datos e Inteligencia Artificial"], ["tec4", "Ingeniería Industrial"], ["tec5", "Ingeniería Civil"], ["tec6", "Ingeniería en Mecatrónica y Robótica"], ["salud1", "Medicina General"], ["salud2", "Enfermería"], ["salud3", "Odontología"], ["salud4", "Psicología Clínica"], ["salud5", "Fisioterapia y Rehabilitación"], ["salud6", "Biotecnología"], ["negocios1", "Administración de Empresas"], ["negocios2", "Marketing Digital y Comercio Electrónico"], ["negocios3", "Finanzas y Contabilidad"], ["negocios4", "Negocios Internacionales"], ["negocios5", "Gestión de Talento Humano"], ["negocios6", "Gastronomía y Administración Hotelera"], ["arte1", "Diseño Gráfico y Comunicación Visual"], ["arte2", "Diseño de Interiores y Espacios"], ["arte3", "Arquitectura"], ["arte4", "Producción Audiovisual y Cine"], ["arte5", "Desarrollo de Videojuegos y Animación 3D"], ["arte6", "Diseño de Modas y Textil"], ["dere1", "Derecho y Jurisprudencia"], ["dere2", "Periodismo y Comunicación Social"], ["dere3", "Relaciones Internacionales y Diplomacia"], ["dere4", "Pedagogía y Educación Básica"], ["dere5", "Trabajo Social y Gestión Comunitaria"], ["dere6", "Criminología y Ciencias Forenses"]]]];
+const out = document.getElementById('out'), sum = document.getElementById('sum');
+let total = 0, found = 0, done = 0, onlyMissing = false;
+const rows = [];
+GROUPS.forEach(g => {
+  const h = document.createElement('h2'); h.textContent = g[0]; out.appendChild(h);
+  const t = document.createElement('table'); out.appendChild(t);
+  g[2].forEach(([file, label]) => {
+    total++;
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<td class="t"></td><td><code>' + g[1] + file + '.jpg</code><br><small>' + label + '</small></td><td class="s"><span class="pill">Buscando…</span></td>';
+    t.appendChild(tr);
+    rows.push(tr);
+    findImg(g[1] + file).then(u => {
+      done++;
+      const s = tr.querySelector('.s');
+      if (u) {
+        found++;
+        const ext = u.split('.').pop();
+        tr.dataset.ok = '1';
+        tr.querySelector('.t').innerHTML = '<img src="' + u + '" alt="">';
+        s.innerHTML = ext === 'jpg' ? '<span class="pill ok">Encontrada</span>' : '<span class="pill warn">Encontrada como .' + ext + '</span> <small>funciona, pero conviene que sea .jpg</small>';
+      } else {
+        s.innerHTML = '<span class="pill bad">No se encuentra</span> <small>sube <code>' + g[1] + file + '.jpg</code> (minúsculas, sin espacios)</small>';
+      }
+      render();
+    });
+  });
+});
+function render(){
+  const missing = done - found;
+  sum.innerHTML = '<span><b class="ok">' + found + '</b> encontradas</span><span><b class="' + (missing ? 'bad' : 'ok') + '">' + missing + '</b> faltan</span><span>de ' + total + ' (' + done + ' revisadas)</span>' +
+    '<label><input type="checkbox" id="only"' + (onlyMissing ? ' checked' : '') + '> Mostrar solo las que faltan</label>';
+  document.getElementById('only').onchange = e => { onlyMissing = e.target.checked; render(); };
+  rows.forEach(r => r.style.display = onlyMissing && r.dataset.ok ? 'none' : '');
+  if (done === total && !missing) sum.insertAdjacentHTML('beforeend', '<span class="ok"><b>¡Todo listo!</b></span>');
+}
+render();
+</script>
+</body>
+</html>

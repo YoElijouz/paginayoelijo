@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YoElijo | Orientación vocacional y guía de admisión universitaria</title>
+<meta name="description" content="YoElijo: test vocacional gratuito, catálogo de universidades, 30 carreras y guía de admisión para bachilleres.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a2e5b'/%3E%3Cpath d='M32 10C34 26 38 30 54 32 38 34 34 38 32 54 30 38 26 34 10 32 26 30 30 26 32 10Z' fill='none' stroke='%2330cf8f' stroke-width='3.5' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0a2e5b">
+<meta property="og:title" content="YoElijo | Descubre tu vocación">
+<meta property="og:description" content="Test vocacional, universidades, carreras y guía de admisión. Todo gratis.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600&family=Outfit:wght@300;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script>
+document.documentElement.classList.add('js');
+// Ayuda para imágenes: si una foto no carga con .jpg, prueba .jpeg, .png, .webp (y en mayúsculas) antes de ocultarla
+const EXTS_ALL = ['jpg', 'jpeg', 'png', 'webp', 'JPG', 'JPEG', 'PNG', 'WEBP'];
+function imgFix(i){
+  const m = (i.getAttribute('src') || '').match(/^(.*)\.([A-Za-z0-9]+)$/);
+  if (!m) { i.remove(); return; }
+  const tried = (i.dataset.t ? i.dataset.t.split(',') : []).concat(m[2]);
+  const next = EXTS_ALL.find(x => !tried.includes(x));
+  if (next) { i.dataset.t = tried.join(','); i.src = m[1] + '.' + next; } else i.remove();
+}
+function findImg(path){
+  const m = path.match(/^(.*)\.([A-Za-z0-9]+)$/), base = m ? m[1] : path;
+  return new Promise(res => { let k = 0; (function t(){
+    if (k >= EXTS_ALL.length) return res(null);
+    const im = new Image(); im.onload = () => res(im.src); im.onerror = () => { k++; t(); }; im.src = base + '.' + EXTS_ALL[k];
+  })(); });
+}
+</script>
+<style>
+:root{
+  color-scheme:light;
+  --ink:#17233a; --muted:#5b6b7f; --bg:#f4f9f7; --surface:#fff; --line:#d9e6e1;
+  --navy:#1e3a8a; --navy-d:#0a2e5b; --blue:#2563eb;
+  --turq:#30cf8f; --turq-h:#26b97f;
+  --green:#0e7f58; --green-d:#0a6847; --green-l:#30cf8f; --mint:#daf7ec;
+  --radius:14px; --max:1120px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:'Figtree',system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6;font-size:1.05rem;overflow-x:hidden}
+h1,h2,h3,.logo{font-family:'Bricolage Grotesque',sans-serif;line-height:1.12;margin:0}
+a{color:inherit}
+section[id]{scroll-margin-top:84px}
+:focus-visible{outline:3px solid var(--green-l);outline-offset:3px;border-radius:6px}
+.container{width:min(var(--max),100% - 40px);margin-inline:auto}
+.skip{position:absolute;left:-999px;top:8px;background:var(--turq);color:var(--navy-d);padding:8px 14px;border-radius:8px;z-index:2000}
+.skip:focus{left:8px}
+
+/* Barra de progreso de lectura */
+#progress{position:fixed;top:0;left:0;height:4px;width:0;z-index:1200;background:linear-gradient(90deg,var(--blue),var(--green-l))}
+
+/* Encabezado */
+.header{position:sticky;top:0;z-index:1000;background:rgba(10,46,91,.96);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.08)}
+.nav-container{display:flex;align-items:center;justify-content:space-between;min-height:68px}
+.logo{display:inline-flex;flex-direction:column;align-items:flex-start;font-family:'Outfit',sans-serif;font-weight:800;font-size:1.9rem;line-height:1;letter-spacing:-.035em;color:#fff;text-decoration:none}
+.logo .word{display:inline-flex;align-items:flex-start}
+.logo b{color:var(--turq);font-weight:inherit}
+.logo .spark{width:.52em;height:.52em;margin:-.14em 0 0 .08em;flex:none;overflow:visible;filter:drop-shadow(0 0 3px rgba(48,207,143,.6))}
+.logo .spark path{fill:none;stroke:var(--turq);stroke-width:1.7;stroke-linejoin:round}
+.logo.big{font-size:2.6rem}
+.tagline{font-family:'Outfit',sans-serif;font-weight:300;letter-spacing:.06em;color:#c2cbd6;margin:12px 0 14px!important}
+.nav-links{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.nav-links a{display:block;padding:8px 14px;border-radius:999px;text-decoration:none;font-weight:500;color:#cfdcec;transition:background .15s,color .15s}
+.nav-links a:hover{color:#fff;background:rgba(255,255,255,.1)}
+.nav-links a[aria-current="page"]{background:var(--turq);color:var(--navy-d)}
+.menu-toggle{display:none;background:none;border:0;font-size:1.4rem;color:#fff;cursor:pointer;padding:8px;min-width:44px;min-height:44px}
+
+/* Botones */
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 24px;border-radius:999px;font-weight:600;text-decoration:none;border:2px solid transparent;cursor:pointer;font-size:1rem;transition:transform .15s,background .15s,color .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:var(--turq);color:var(--navy-d)}
+.btn-primary:hover{background:var(--turq-h)}
+.btn-ghost{border-color:var(--navy);color:var(--navy)}
+.btn-ghost:hover{background:var(--navy);color:#fff}
+
+/* Hero con fotos visibles */
+.hero{position:relative;color:#fff;padding:84px 0 56px;background:linear-gradient(135deg,var(--navy),var(--green));overflow:hidden;isolation:isolate}
+.hero-bg{position:absolute;inset:0;z-index:-2}
+.hero-bg .slide{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 1.4s ease}
+.hero-bg .slide.on{opacity:1;animation:kb 10s ease-out forwards}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.09)}}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(22,48,122,.93) 0%,rgba(22,48,122,.72) 42%,rgba(48,207,143,.25) 100%)}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+.hero h1{font-size:clamp(2.2rem,5vw,3.8rem);font-weight:800;letter-spacing:-.02em}
+.hero h1 em{font-style:normal;color:var(--green-l)}
+.hero p.lead{font-size:1.15rem;max-width:52ch;color:#e6efff;margin:20px 0 28px}
+.hero .btn-ghost{border-color:#e6efff;color:#fff}
+.hero .btn-ghost:hover{background:#fff;color:var(--navy)}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px}
+.hero-note{margin-top:22px;font-size:.95rem;color:#d3e4ff}
+.hero-note i{color:var(--green-l);margin-right:6px}
+.hero-ctrl{display:flex;gap:14px;align-items:center;margin-top:40px;font-size:.9rem;color:#e6efff}
+.hero-ctrl button{position:relative;width:26px;height:26px;border:0;padding:0;background:none;cursor:pointer}
+.hero-ctrl button::before{content:"";position:absolute;left:50%;top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:rgba(255,255,255,.45);transition:background .2s,transform .2s}
+.hero-ctrl button.on::before{background:var(--green-l);transform:scale(1.25)}
+.hero-ctrl button.bn-pause{width:36px;height:36px;border:2px solid rgba(255,255,255,.6);border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:.72rem;display:grid;place-items:center;transition:background .15s}
+.hero-ctrl button.bn-pause::before{display:none}
+.hero-ctrl button.bn-pause:hover{background:var(--turq);border-color:var(--turq);color:var(--navy-d)}
+.hero-ctrl .dots{display:flex;gap:0;align-items:center}
+
+/* Selector interactivo */
+.picker{background:rgba(255,255,255,.97);color:var(--ink);border-radius:20px;padding:26px;box-shadow:0 24px 60px rgba(0,0,0,.25)}
+.picker h2{font-size:1.35rem;margin-bottom:6px}
+.picker .hint{color:var(--muted);font-size:.95rem;margin:0 0 16px}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:10px;border:0;padding:0;margin:0}
+.chip input{position:absolute;opacity:0}
+.chip span{display:flex;align-items:center;gap:10px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;cursor:pointer;font-weight:500;font-size:.95rem;height:100%;transition:border-color .15s,background .15s}
+.chip i{color:var(--green);width:20px;text-align:center}
+.chip input:checked+span{border-color:var(--turq);background:var(--mint)}
+.chip input:focus-visible+span{outline:3px solid var(--green-l);outline-offset:2px}
+.result{margin-top:18px;padding-top:16px;border-top:1px dashed var(--line);min-height:92px}
+.result p{margin:0 0 8px;font-size:.95rem;color:var(--muted)}
+.result strong{color:var(--ink)}
+.result a{font-weight:600;color:var(--green)}
+
+/* Cifras */
+.facts{background:var(--surface);border-bottom:1px solid var(--line)}
+.facts ul{list-style:none;margin:0;padding:28px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.facts li{padding-left:18px;border-left:3px solid var(--turq)}
+.facts strong{display:block;font-family:'Bricolage Grotesque',sans-serif;font-size:2.1rem;font-weight:800;line-height:1.1;color:var(--navy)}
+.facts span{color:var(--muted);font-size:.95rem}
+
+/* Secciones */
+.section{padding:84px 0}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--green);font-weight:600;font-size:.9rem;margin-bottom:10px}
+.eyebrow::before{content:"";width:26px;height:3px;border-radius:3px;background:var(--turq)}
+.section h2.title{font-size:clamp(1.8rem,3.5vw,2.6rem);font-weight:800;letter-spacing:-.01em;max-width:22ch;color:var(--navy)}
+.section .sub{color:var(--muted);max-width:58ch;margin:14px 0 40px}
+.head-row{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
+.head-row .sub{margin-bottom:28px}
+.alt{background:var(--surface);border-block:1px solid var(--line)}
+
+/* Herramientas */
+.tools{display:grid;grid-template-columns:repeat(6,1fr);gap:18px}
+.tool{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:26px;display:flex;flex-direction:column;gap:10px;grid-column:span 2}
+.tool.main{grid-column:span 6;background:linear-gradient(120deg,var(--navy),#14625a 70%,var(--green));color:#fff;border:0;flex-direction:row;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.tool.main p{max-width:56ch;margin:6px 0 0;opacity:.92;color:#fff}
+.tool h3{font-size:1.25rem}
+.tool p{margin:0;color:var(--muted)}
+.tool i.ico{font-size:1.5rem;color:var(--green)}
+.tool a.go{margin-top:auto;font-weight:600;color:var(--navy);text-decoration:none}
+.tool a.go:hover{color:var(--green);text-decoration:underline}
+
+/* Filtros de universidades */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px}
+.fbtn{font:inherit;font-weight:500;font-size:.95rem;padding:8px 18px;border-radius:999px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;transition:all .15s}
+.fbtn:hover{border-color:var(--turq)}
+.fbtn[aria-pressed="true"]{background:var(--turq);border-color:var(--turq);color:var(--navy-d)}
+
+/* Universidades */
+.uni-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.uni{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;text-decoration:none;transition:transform .2s,border-color .2s,box-shadow .2s}
+.uni:hover{border-color:var(--turq);box-shadow:0 14px 30px rgba(48,207,143,.14)}
+.uni .ph{position:relative;aspect-ratio:16/10;background:var(--navy-d);display:grid;place-items:center;color:#9fb8ff;font-size:2.2rem;overflow:hidden}
+.uni .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.uni:hover .ph img{transform:scale(1.08)}
+.uni .tag{position:absolute;top:12px;left:12px;background:#fff;color:#17233a;font-size:.82rem;font-weight:600;padding:4px 12px;border-radius:999px;display:inline-flex;gap:6px;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.uni .tag.publica i{color:var(--blue)}.uni .tag.privada i{color:#c2410c}.uni .tag.cofinanciada i{color:var(--green)}
+.uni .body{padding:20px;display:flex;flex-direction:column;gap:6px;flex:1}
+.uni h3{font-size:1.15rem}
+.uni .where{margin:0;color:var(--muted);font-size:.92rem}
+.uni .where i{color:var(--green);margin-right:6px}
+.uni .offer{margin:6px 0 0;font-size:.95rem}
+.uni .more{margin-top:auto;padding-top:10px;font-weight:600;color:var(--green);font-size:.95rem}
+
+/* Carrusel de carreras */
+.car-nav{display:flex;gap:10px;margin-bottom:28px}
+.car-nav button{width:46px;height:46px;border-radius:50%;border:2px solid var(--navy);background:transparent;color:var(--navy);cursor:pointer;font-size:1rem;transition:all .15s}
+.car-nav button:hover{background:var(--turq);border-color:var(--turq);color:var(--navy-d)}
+.scroller{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 4px 18px;scrollbar-width:thin;scrollbar-color:var(--green) var(--line)}
+.career{flex:0 0 min(300px,82%);scroll-snap-align:start;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;display:flex;flex-direction:column;gap:10px;transition:transform .2s,border-color .2s,box-shadow .2s}
+.career:hover{border-color:var(--turq);box-shadow:0 14px 30px rgba(30,58,138,.12)}
+.career .ar{align-self:flex-start;display:inline-flex;gap:8px;align-items:center;font-size:.82rem;font-weight:600;color:var(--green);background:var(--mint);padding:4px 12px;border-radius:999px}
+.career h3{font-size:1.2rem;color:var(--navy)}
+.career p{margin:0;color:var(--muted);font-size:.95rem}
+.career .meta{margin-top:auto;padding-top:12px;border-top:1px dashed var(--line);font-size:.92rem}
+.career .meta b{color:var(--ink)}
+.career a{font-weight:600;color:var(--green);text-decoration:none;font-size:.95rem}
+.career a:hover{text-decoration:underline}
+
+/* Áreas */
+.area-list{display:grid;gap:20px}
+.area-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:grid;grid-template-columns:220px 1fr auto;gap:24px;align-items:center;transition:transform .2s,border-color .2s,box-shadow .2s}
+.area-card:hover{border-color:var(--turq);box-shadow:0 14px 30px rgba(48,207,143,.12)}
+.area-card .img-wrap{position:relative;height:140px;background:var(--navy-d);display:grid;place-items:center;color:#9fb8ff;overflow:hidden}
+.area-card .img-wrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.area-card:hover .img-wrap img{transform:scale(1.1)}
+.area-card .content{padding:20px 0}
+.area-card h3{font-size:1.25rem;margin-bottom:6px;color:var(--navy)}
+.area-card p{margin:0 0 6px;color:var(--muted)}
+.area-card .ex{font-size:.93rem;font-weight:500}
+.area-card .action{padding-right:24px}
+.area-card a{font-weight:600;color:var(--green);text-decoration:none;white-space:nowrap;padding:10px 18px;border:2px solid var(--line);border-radius:999px;transition:all .15s}
+.area-card a:hover{background:var(--turq);color:var(--navy-d);border-color:var(--turq)}
+
+/* Ruta */
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:32px;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding-top:56px}
+.steps li::before{content:counter(s);position:absolute;top:0;left:0;width:42px;height:42px;border-radius:50%;background:var(--turq);color:var(--navy-d);font-family:'Bricolage Grotesque',sans-serif;font-weight:800;display:grid;place-items:center}
+.steps li:not(:last-child)::after{content:"";position:absolute;top:21px;left:56px;right:-16px;border-top:2px dashed var(--green-l)}
+.steps h3{font-size:1.2rem;margin-bottom:8px;color:var(--navy)}
+.steps p{margin:0 0 10px;color:var(--muted)}
+.steps a{font-weight:600;color:var(--green)}
+
+/* Consejos */
+.tips{display:grid;grid-template-columns:1fr 1fr;gap:26px 48px}
+.tip{display:flex;gap:18px}
+.tip i{flex:none;width:46px;height:46px;border-radius:50%;border:2px solid var(--green);color:var(--green);display:grid;place-items:center;transition:background .2s,color .2s}
+.tip:hover i{background:var(--turq);border-color:var(--turq);color:var(--navy-d)}
+.tip h3{font-size:1.15rem;margin-bottom:4px;color:var(--navy)}
+.tip p{margin:0;color:var(--muted)}
+
+/* Glosario */
+.gl-search{position:relative;max-width:420px;margin-bottom:26px}
+.gl-search i{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.gl-search input{width:100%;font:inherit;padding:12px 16px 12px 44px;border-radius:999px;border:2px solid var(--line);background:var(--surface);color:var(--ink)}
+.gl-search input:focus{border-color:var(--turq);outline:none}
+.gl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.term{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--turq);border-radius:12px;padding:18px 20px;transition:transform .2s,box-shadow .2s}
+.term:hover{box-shadow:0 10px 24px rgba(30,58,138,.1)}
+.term h3{font-size:1.08rem;color:var(--navy);margin-bottom:6px}
+.term p{margin:0;color:var(--muted);font-size:.95rem}
+.gl-empty{color:var(--muted);margin:0}
+
+/* FAQ */
+.faq{max-width:760px}
+.faq details{border-bottom:1px solid var(--line);padding:0}
+.faq summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:16px;padding:16px 0}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:1.4rem;line-height:1;color:var(--green);transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{margin:0 0 18px;color:var(--muted);max-width:62ch}
+.faq-wrap{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
+.help{background:linear-gradient(150deg,var(--navy),var(--green));color:#fff;border-radius:20px;padding:32px}
+.help h3{font-size:1.4rem;margin-bottom:10px}
+.help p{margin:0 0 20px;opacity:.95}
+.help .btn-primary{background:#fff;color:var(--navy)}
+.help .btn-primary:hover{background:var(--mint)}
+
+/* CTA */
+.cta{background:linear-gradient(120deg,var(--navy),var(--green));color:#fff;border-radius:24px;padding:56px 40px;display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between}
+.cta h2{font-size:clamp(1.6rem,3vw,2.2rem);font-weight:800;max-width:22ch}
+.cta p{margin:10px 0 0;max-width:46ch;opacity:.95}
+.cta .btn{background:#fff;color:var(--navy)}
+.cta .btn:hover{background:var(--mint)}
+
+/* Footer */
+.footer{background:var(--navy-d);color:#dbe6ff;margin-top:84px;padding:56px 0 24px;border-top:5px solid var(--turq)}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:32px;padding-bottom:32px;border-bottom:1px solid rgba(255,255,255,.12)}
+.footer h3{color:#fff;font-size:1.3rem;margin-bottom:10px}
+.footer h4{color:#fff;margin:0 0 12px;font-size:1rem}
+.footer ul{list-style:none;margin:0;padding:0}
+.footer li{margin-bottom:8px}
+.footer a{text-decoration:none;color:#dbe6ff}
+.footer a:hover{color:var(--green-l);text-decoration:underline}
+.footer p{margin:0;font-size:.95rem;max-width:44ch}
+.footer-bottom{padding-top:20px;font-size:.85rem;color:#b6c8f5}
+
+/* Barra lateral de secciones */
+.rail{position:fixed;left:14px;top:50%;transform:translateY(-50%);z-index:900;width:58px;overflow:hidden;background:rgba(255,255,255,.9);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:22px;padding:8px;box-shadow:0 12px 32px rgba(23,35,58,.14);transition:width .25s}
+.rail:hover,.rail:focus-within{width:206px}
+.rail ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.rail a{display:flex;align-items:center;gap:14px;height:42px;padding:0 14px;border-radius:14px;text-decoration:none;color:var(--muted);white-space:nowrap;font-size:.92rem;font-weight:500;transition:background .15s,color .15s}
+.rail a i{width:18px;text-align:center;flex:none}
+.rail a:hover{background:var(--mint);color:var(--green)}
+.rail a.active{background:var(--turq);color:var(--navy-d)}
+
+/* Botón volver arriba con anillo de progreso */
+.totop{position:fixed;right:22px;bottom:22px;width:56px;height:56px;border-radius:50%;border:0;cursor:pointer;z-index:950;background:conic-gradient(var(--turq) calc(var(--p,0)*1%),var(--line) 0);display:grid;place-items:center;box-shadow:0 10px 26px rgba(23,35,58,.2);opacity:0;transform:translateY(20px);pointer-events:none;transition:opacity .3s,transform .3s}
+.totop::before{content:"";position:absolute;inset:5px;border-radius:50%;background:#fff}
+.totop i{position:relative;color:var(--navy);font-size:1.1rem}
+.totop:hover i{color:var(--green)}
+.totop.show{opacity:1;transform:none;pointer-events:auto}
+
+/* Animaciones al hacer scroll */
+.js .reveal{opacity:0;transform:translateY(32px);transition:opacity .7s ease var(--d,0ms),transform .7s ease var(--d,0ms)}
+.js .reveal.left{transform:translateX(-40px)}
+.js .reveal.zoom{transform:scale(.93)}
+.js .reveal.in{opacity:1;transform:none}
+.js .reveal.done{transition:transform .2s,border-color .2s,box-shadow .2s,opacity .2s}
+.js .reveal .ph,.js .reveal .img-wrap{clip-path:inset(0 0 100% 0);transition:clip-path .9s ease calc(var(--d,0ms) + 150ms)}
+.js .reveal.in .ph,.js .reveal.in .img-wrap{clip-path:inset(0)}
+.js .uni.reveal.in:hover,.js .career.reveal.in:hover,.js .area-card.reveal.in:hover,.js .term.reveal.in:hover{transform:translateY(-5px)}
+
+@media (max-width:1300px){.rail{display:none}}
+@media (max-width:960px){
+  .uni-grid{grid-template-columns:1fr 1fr}
+  .area-card{grid-template-columns:1fr;gap:0}
+  .area-card .img-wrap{height:160px}
+  .area-card .action{padding:0 20px 20px}
+  .faq-wrap{grid-template-columns:1fr}
+  .tips{grid-template-columns:1fr}
+}
+@media (max-width:860px){
+  .hero-grid{grid-template-columns:1fr}
+  .facts ul{grid-template-columns:1fr 1fr}
+  .tool{grid-column:span 6}
+  .steps{grid-template-columns:1fr}
+  .steps li:not(:last-child)::after{display:none}
+  .footer-grid{grid-template-columns:1fr}
+  .menu-toggle{display:block}
+  .nav-links{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;background:var(--navy-d);padding:12px 20px 20px;border-bottom:1px solid rgba(255,255,255,.08)}
+  .nav-links.show{display:flex}
+}
+@media (max-width:560px){.uni-grid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before{transition:none!important;animation:none!important}
+  .js .reveal{opacity:1;transform:none}
+  .js .reveal .ph,.js .reveal .img-wrap{clip-path:none}
+}
+
+@media (max-width:1000px) and (min-width:861px){.nav-links a{padding:8px 9px;font-size:.92rem}}
+
+/* Bienestar (adelanto) */
+.b-teaser{display:grid;grid-template-columns:1.2fr .8fr;gap:36px;align-items:center;background:linear-gradient(140deg,var(--navy-d),#0f4c75 60%,#0e7f58);color:#fff;border-radius:28px;padding:44px}
+.b-teaser p{color:#d6e3f2;max-width:52ch;margin:14px 0 0}
+.b-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.btn-w{border-color:rgba(255,255,255,.5);color:#fff}
+.btn-w:hover{background:#fff;color:var(--navy-d)}
+.b-tiles{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.b-tiles a{display:flex;gap:14px;align-items:center;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);text-decoration:none;color:#fff;font-size:.95rem;transition:background .15s,transform .15s}
+.b-tiles a:hover{background:rgba(255,255,255,.18);transform:translateX(4px)}
+.b-tiles i{flex:none;width:42px;height:42px;border-radius:50%;background:var(--turq);color:var(--navy-d);display:grid;place-items:center}
+@media (max-width:860px){.b-teaser{grid-template-columns:1fr;padding:30px 22px}}
+
+/* Imagen de cada carrera y aviso de nuevas universidades */
+.career .c-img{position:relative;margin:-24px -24px 4px;aspect-ratio:16/9;background:linear-gradient(135deg,var(--navy),var(--green));display:grid;place-items:center;color:rgba(255,255,255,.5);font-size:2.2rem;overflow:hidden}
+.career .c-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.career:hover .c-img img{transform:scale(1.07)}
+.career{overflow:hidden}
+.uni-soon{display:inline-flex;gap:10px;align-items:center;margin:26px 0 0;padding:10px 20px;border:2px dashed var(--turq);border-radius:999px;color:var(--green-d);font-weight:500}
+.uni-soon i{color:var(--green)}
+</style>
+</head>
+<body>
+<div id="progress" aria-hidden="true"></div>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+
+<header class="header">
+  <div class="container nav-container">
+    <a href="inicio.html" class="logo" aria-label="YoElijo, inicio"><span class="word">Yo<b>Elijo</b><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5C12.8 7.5 16.5 11.2 22.5 12 16.5 12.8 12.8 16.5 12 22.5 11.2 16.5 7.5 12.8 1.5 12 7.5 11.2 11.2 7.5 12 1.5Z"/></svg></span></a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="navLinks">
+      <i class="fa-solid fa-bars" aria-hidden="true"></i>
+    </button>
+    <nav aria-label="Principal">
+      <ul class="nav-links" id="navLinks">
+        <li><a href="inicio.html" aria-current="page">Inicio</a></li>
+        <li><a href="test.html">Test vocacional</a></li>
+        <li><a href="universidades.html">Universidades</a></li>
+        <li><a href="senescyt.html">Guía Senescyt</a></li>
+        <li><a href="carreras.html">Carreras</a></li>
+        <li><a href="bienestar.html">Bienestar</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<!-- Barra lateral con las secciones de la página -->
+<nav class="rail" aria-label="Secciones de la página">
+  <ul>
+    <li><a href="#inicio" data-sec="inicio"><i class="fa-solid fa-house" aria-hidden="true"></i><span>Inicio</span></a></li>
+    <li><a href="#herramientas" data-sec="herramientas"><i class="fa-solid fa-toolbox" aria-hidden="true"></i><span>Herramientas</span></a></li>
+    <li><a href="#universidades" data-sec="universidades"><i class="fa-solid fa-building-columns" aria-hidden="true"></i><span>Universidades</span></a></li>
+    <li><a href="#carreras" data-sec="carreras"><i class="fa-solid fa-briefcase" aria-hidden="true"></i><span>Carreras</span></a></li>
+    <li><a href="#areas" data-sec="areas"><i class="fa-solid fa-shapes" aria-hidden="true"></i><span>Áreas</span></a></li>
+    <li><a href="#ruta" data-sec="ruta"><i class="fa-solid fa-route" aria-hidden="true"></i><span>Tu ruta</span></a></li>
+    <li><a href="#consejos" data-sec="consejos"><i class="fa-solid fa-lightbulb" aria-hidden="true"></i><span>Consejos</span></a></li>
+    <li><a href="#bienestar" data-sec="bienestar"><i class="fa-solid fa-heart" aria-hidden="true"></i><span>Bienestar</span></a></li>
+    <li><a href="#glosario" data-sec="glosario"><i class="fa-solid fa-book" aria-hidden="true"></i><span>Glosario</span></a></li>
+    <li><a href="#faq" data-sec="faq"><i class="fa-solid fa-circle-question" aria-hidden="true"></i><span>Preguntas</span></a></li>
+  </ul>
+</nav>
+
+<main id="contenido">
+  <section class="hero" id="inicio">
+    <div class="hero-bg" id="heroBg" aria-hidden="true"></div>
+    <div class="container">
+      <div class="hero-grid">
+        <div>
+          <h1>Elige tu carrera con <em>información</em>, no con dudas</h1>
+          <p class="lead">Descubre qué se te da mejor, compara universidades y sigue el proceso de admisión paso a paso. Todo en un solo lugar, pensado para bachilleres.</p>
+          <div class="hero-actions">
+            <a href="test.html" class="btn btn-primary"><i class="fa-solid fa-clipboard-question" aria-hidden="true"></i> Hacer el test vocacional</a>
+            <a href="carreras.html" class="btn btn-ghost"><i class="fa-solid fa-compass" aria-hidden="true"></i> Explorar carreras</a>
+          </div>
+          <p class="hero-note"><i class="fa-solid fa-circle-check" aria-hidden="true"></i>Gratis, sin registro y en menos de 5 minutos.</p>
+        </div>
+
+        <div class="picker">
+          <h2>¿Qué te gusta hacer?</h2>
+          <p class="hint">Elige una opción y mira por dónde empezar.</p>
+          <fieldset class="chips">
+            <legend style="position:absolute;left:-999px">Área de interés</legend>
+            <label class="chip"><input type="radio" name="area" value="salud" checked><span><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i>Cuidar la salud</span></label>
+            <label class="chip"><input type="radio" name="area" value="tec"><span><i class="fa-solid fa-laptop-code" aria-hidden="true"></i>Crear tecnología</span></label>
+            <label class="chip"><input type="radio" name="area" value="neg"><span><i class="fa-solid fa-chart-line" aria-hidden="true"></i>Liderar negocios</span></label>
+            <label class="chip"><input type="radio" name="area" value="arte"><span><i class="fa-solid fa-palette" aria-hidden="true"></i>Comunicar y diseñar</span></label>
+          </fieldset>
+          <div class="result" id="result" aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="hero-ctrl">
+        <div class="dots" id="heroDots" role="group" aria-label="Fotos del campus"></div>
+        <span id="heroCap"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="facts" aria-label="YoElijo en cifras">
+    <div class="container">
+      <ul>
+        <li class="reveal" style="--d:0ms"><strong data-n="6">6</strong><span>universidades con ficha completa</span></li>
+        <li class="reveal" style="--d:100ms"><strong data-n="30">30</strong><span>carreras con duración y sueldo referencial</span></li>
+        <li class="reveal" style="--d:200ms"><strong data-n="5">5</strong><span>áreas vocacionales evaluadas</span></li>
+        <li class="reveal" style="--d:300ms"><strong>$0</strong><span>costo: todo es gratuito</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="herramientas">
+    <div class="container">
+      <div class="reveal"><span class="eyebrow">Herramientas</span>
+      <h2 class="title">Todo lo que necesitas para decidir</h2>
+      <p class="sub">Cuatro herramientas que se complementan: primero te conoces, luego comparas y por último te inscribes.</p></div>
+      <div class="tools">
+        <div class="tool main reveal zoom">
+          <div>
+            <h3>Test vocacional</h3>
+            <p>Seis situaciones del día a día. Al final recibes tu perfil, tu afinidad por cada área y las universidades que encajan. Puedes repetirlo y enviarlo a tu correo.</p>
+          </div>
+          <a href="test.html" class="btn btn-primary" style="background:#fff;color:var(--navy)">Empezar el test</a>
+        </div>
+        <div class="tool reveal" style="--d:0ms">
+          <i class="fa-solid fa-building-columns ico" aria-hidden="true"></i>
+          <h3>Universidades</h3>
+          <p>Compara instituciones públicas, cofinanciadas y privadas por modalidad, ubicación y requisitos.</p>
+          <a class="go" href="universidades.html">Ver catálogo</a>
+        </div>
+        <div class="tool reveal" style="--d:120ms">
+          <i class="fa-solid fa-file-signature ico" aria-hidden="true"></i>
+          <h3>Guía de admisión</h3>
+          <p>Registro Nacional, inscripción, evaluación, postulación y matrícula, explicados en orden.</p>
+          <a class="go" href="senescyt.html">Ver los pasos</a>
+        </div>
+        <div class="tool reveal" style="--d:240ms">
+          <i class="fa-solid fa-briefcase ico" aria-hidden="true"></i>
+          <h3>Perfiles de carreras</h3>
+          <p>Duración, modalidad, sueldo referencial y dónde estudiar cada una de las 30 carreras.</p>
+          <a class="go" href="carreras.html">Explorar carreras</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section alt" id="universidades">
+    <div class="container">
+      <div class="head-row reveal">
+        <div>
+          <span class="eyebrow">Universidades</span>
+          <h2 class="title">Universidades para conocer</h2>
+          <p class="sub">Seis instituciones de Guayaquil y la zona. Filtra por tipo y entra a cada ficha para ver requisitos, galería y oferta.</p>
+        </div>
+        <a href="universidades.html" class="btn btn-ghost" style="margin-bottom:28px">Ver todas</a>
+      </div>
+      <div class="filters reveal" id="uniFilters" role="group" aria-label="Filtrar universidades por tipo"></div>
+      <div class="uni-grid" id="uniGrid"></div>
+      <p class="uni-soon reveal"><i class="fa-solid fa-earth-americas" aria-hidden="true"></i>Pronto agregaremos más universidades del país.</p>
+    </div>
+  </section>
+
+  <section class="section" id="carreras">
+    <div class="container">
+      <div class="head-row reveal">
+        <div>
+          <span class="eyebrow">Carreras</span>
+          <h2 class="title">Carreras para explorar</h2>
+          <p class="sub">Una muestra de las 30 carreras del catálogo. Desliza o usa las flechas.</p>
+        </div>
+        <div class="car-nav">
+          <button type="button" id="carPrev" aria-label="Carreras anteriores"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
+          <button type="button" id="carNext" aria-label="Carreras siguientes"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+        </div>
+      </div>
+      <div class="scroller" id="carScroller" tabindex="0" aria-label="Carreras destacadas"></div>
+      <p style="margin:10px 0 0"><a href="carreras.html" class="btn btn-ghost">Ver las 30 carreras</a></p>
+    </div>
+  </section>
+
+  <section class="section alt" id="areas">
+    <div class="container">
+      <div class="reveal"><span class="eyebrow">Áreas</span>
+      <h2 class="title">Cinco áreas, muchas carreras</h2>
+      <p class="sub">Si aún no sabes qué estudiar, empieza por el tipo de trabajo que te gustaría hacer.</p></div>
+      <div class="area-list" id="areaList"></div>
+    </div>
+  </section>
+
+  <section class="section" id="ruta">
+    <div class="container">
+      <div class="reveal"><span class="eyebrow">Tu ruta</span>
+      <h2 class="title">Tu ruta hacia la universidad</h2>
+      <p class="sub">Tres pasos, en este orden.</p></div>
+      <ol class="steps">
+        <li class="reveal" style="--d:0ms"><h3>Descubre tus fortalezas</h3><p>Haz el test vocacional y revisa en qué áreas destacas. Dura menos de 5 minutos.</p><a href="test.html">Ir al test</a></li>
+        <li class="reveal" style="--d:150ms"><h3>Compara tus opciones</h3><p>Mira qué universidades ofrecen tu carrera y compara modalidad, ubicación y becas.</p><a href="universidades.html">Ver universidades</a></li>
+        <li class="reveal" style="--d:300ms"><h3>Asegura tu cupo</h3><p>Completa el Registro Nacional y cada etapa del proceso dentro de las fechas oficiales.</p><a href="senescyt.html">Ver la guía</a></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section alt" id="consejos">
+    <div class="container">
+      <div class="reveal"><span class="eyebrow">Consejos</span>
+      <h2 class="title">Antes de decidir</h2>
+      <p class="sub">Cuatro ideas que ayudan a elegir con más calma.</p></div>
+      <div class="tips">
+        <div class="tip reveal left" style="--d:0ms"><i class="fa-solid fa-seedling" aria-hidden="true"></i><div><h3>Elegir no es para siempre</h3><p>Muchos profesionales cambian de rumbo. Tu primera carrera es un punto de partida, no una sentencia.</p></div></div>
+        <div class="tip reveal left" style="--d:120ms"><i class="fa-solid fa-comments" aria-hidden="true"></i><div><h3>Habla con quien ya la ejerce</h3><p>Pregunta a un profesional o a un estudiante cómo es su día a día. Es más útil que cualquier folleto.</p></div></div>
+        <div class="tip reveal left" style="--d:240ms"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><div><h3>Visita el campus</h3><p>Conocer las instalaciones, los laboratorios y el ambiente te dice mucho sobre dónde te sentirás cómodo.</p></div></div>
+        <div class="tip reveal left" style="--d:360ms"><i class="fa-solid fa-list-check" aria-hidden="true"></i><div><h3>Revisa la malla y el costo</h3><p>Compara materias, duración, becas y cuánto te costará todo el camino, no solo el primer semestre.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="bienestar">
+    <div class="container">
+      <div class="b-teaser reveal zoom">
+        <div>
+          <span class="eyebrow" style="color:var(--turq)">Bienestar estudiantil</span>
+          <h2 class="title" style="color:#fff">Tu mente también cuenta</h2>
+          <p>Elegir carrera y rendir exámenes puede dar nervios. Haz un check-in de cómo te sientes, respira un minuto y conoce dónde pedir ayuda si la necesitas.</p>
+          <div class="b-links">
+            <a class="btn btn-primary" href="bienestar.html"><i class="fa-solid fa-heart" aria-hidden="true"></i> Ir a Bienestar</a>
+            <a class="btn btn-w" href="bienestar.html#respira">Respirar un minuto</a>
+          </div>
+        </div>
+        <ul class="b-tiles">
+          <li><a href="bienestar.html#checkin"><i class="fa-solid fa-face-smile" aria-hidden="true"></i><span><b>¿Cómo te sientes hoy?</b><br>Un check-in rápido y privado</span></a></li>
+          <li><a href="bienestar.html#herramientas"><i class="fa-solid fa-anchor" aria-hidden="true"></i><span><b>Herramientas para la ansiedad</b><br>Respiración, 5-4-3-2-1 y más</span></a></li>
+          <li><a href="bienestar.html#ayuda"><i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i><span><b>Dónde pedir ayuda</b><br>Líneas y señales de alerta</span></a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="glosario">
+    <div class="container">
+      <div class="reveal"><span class="eyebrow">Glosario</span>
+      <h2 class="title">Palabras que vas a escuchar</h2>
+      <p class="sub">Los términos básicos del mundo universitario, explicados sin complicaciones.</p>
+      <div class="gl-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" id="glSearch" placeholder="Busca un término, por ejemplo: cupo" aria-label="Buscar en el glosario"></div></div>
+      <div class="gl-grid" id="glGrid"></div>
+      <p class="gl-empty" id="glEmpty" hidden>No encontramos ese término. Prueba con otra palabra.</p>
+    </div>
+  </section>
+
+  <section class="section alt" id="faq">
+    <div class="container faq-wrap">
+      <div class="reveal">
+        <span class="eyebrow">Preguntas</span>
+        <h2 class="title">Preguntas frecuentes</h2>
+        <div class="faq" style="margin-top:28px">
+          <details><summary>¿El test vocacional tiene costo?</summary><p>No. Toda la plataforma es gratuita y de acceso libre.</p></details>
+          <details><summary>¿Necesito crear una cuenta?</summary><p>No. Haces el test y exploras todo sin registrarte. Solo si quieres recibir tu resultado por correo escribes tu dirección.</p></details>
+          <details><summary>¿El test me dice exactamente qué estudiar?</summary><p>No, es una guía para empezar. Te muestra tus áreas de mayor afinidad y universidades relacionadas, y tú decides con más información.</p></details>
+          <details><summary>¿Puedo repetir el test?</summary><p>Sí, las veces que quieras. Así puedes comparar resultados y aclarar tus dudas.</p></details>
+          <details><summary>¿Qué necesito para el proceso de admisión?</summary><p>Tu documento de identidad vigente, un correo electrónico personal activo y tu título de bachiller o acta de grado. En la guía ves cada etapa en orden.</p></details>
+          <details><summary>¿Incluye universidades públicas y privadas?</summary><p>Sí. En la sección Universidades encuentras públicas, cofinanciadas y privadas para que compares.</p></details>
+        </div>
+      </div>
+      <aside class="help reveal zoom" style="--d:150ms">
+        <h3>¿Aún tienes dudas?</h3>
+        <p>Empieza por el test: en pocos minutos tendrás un punto de partida y una lista de carreras y universidades para investigar.</p>
+        <a href="test.html" class="btn btn-primary">Hacer el test ahora</a>
+      </aside>
+    </div>
+  </section>
+
+  <div class="container" style="margin-top:84px">
+    <section class="cta reveal zoom">
+      <div>
+        <h2>Tu carrera empieza con una respuesta</h2>
+        <p>El test toma menos de 5 minutos y no necesitas crear una cuenta.</p>
+      </div>
+      <a href="test.html" class="btn"><i class="fa-solid fa-rocket" aria-hidden="true"></i> Iniciar el test</a>
+    </section>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a href="inicio.html" class="logo big" aria-label="YoElijo, inicio"><span class="word">Yo<b>Elijo</b><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5C12.8 7.5 16.5 11.2 22.5 12 16.5 12.8 12.8 16.5 12 22.5 11.2 16.5 7.5 12.8 1.5 12 7.5 11.2 11.2 7.5 12 1.5Z"/></svg></span></a>
+        <p class="tagline">Tu futuro, tu decisión.</p>
+        <p>Orientación vocacional e información universitaria para estudiantes de bachillerato.</p>
+      </div>
+      <div>
+        <h4>Navegación</h4>
+        <ul>
+          <li><a href="inicio.html">Inicio</a></li>
+          <li><a href="test.html">Test vocacional</a></li>
+          <li><a href="universidades.html">Universidades</a></li>
+          <li><a href="carreras.html">Carreras</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Recursos</h4>
+        <ul>
+          <li><a href="senescyt.html">Guía de admisión</a></li>
+          <li><a href="bienestar.html">Bienestar estudiantil</a></li>
+          <li><a href="#glosario">Glosario</a></li>
+          <li><a href="#faq">Preguntas frecuentes</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="footer-bottom">&copy; 2026 YoElijo. Proyecto de grado. Todos los derechos reservados.</p>
+  </div>
+</footer>
+
+<button type="button" class="totop" id="toTop" aria-label="Volver al inicio de la página"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></button>
+
+<script>
+const $ = id => document.getElementById(id);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---------- Menú móvil ----------
+const toggle = $('menuToggle'), nav = $('navLinks');
+function setMenu(open){ nav.classList.toggle('show', open); toggle.setAttribute('aria-expanded', open); }
+toggle.addEventListener('click', () => setMenu(!nav.classList.contains('show')));
+nav.addEventListener('click', e => { if (e.target.tagName === 'A') setMenu(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+
+// ---------- Selector de áreas (hero) ----------
+const picks = {
+  salud: ['Medicina, Enfermería, Odontología, Psicología Clínica', 'ciencias biológicas y ayuda a las personas'],
+  tec:   ['Sistemas, Ciberseguridad, Ciencia de Datos, Industrial, Civil, Mecatrónica', 'lógica, matemáticas y resolver problemas'],
+  neg:   ['Administración, Finanzas, Marketing Digital, Negocios Internacionales', 'liderazgo, números y trabajo con personas'],
+  arte:  ['Diseño Gráfico, Arquitectura, Producción Audiovisual, Videojuegos', 'creatividad y expresión visual']
+};
+function renderPick(key){
+  const [ej, claves] = picks[key];
+  $('result').innerHTML = '<p><strong>Carreras para explorar:</strong> ' + ej + '.</p>' +
+    '<p>Suelen encajar con ' + claves + '.</p>' +
+    '<a href="carreras.html">Ver carreras</a> · <a href="test.html">Confirmar con el test</a>';
+}
+document.querySelectorAll('input[name="area"]').forEach(r => r.addEventListener('change', () => renderPick(r.value)));
+renderPick('salud');
+
+// ---------- Hero: fotos que rotan ----------
+// ===== FOTOS DEL BANNER =====
+// Para agregar más fotos, añade una línea ['archivo.jpg', 'Nombre que se muestra'] (la imagen debe estar en la carpeta img).
+const SLIDES = [['espol.1.jpg', 'ESPOL'], ['ug.1.jpg', 'Universidad de Guayaquil'], ['ucsg.1.jpg', 'UCSG'], ['uees.1.jpg', 'UEES']];
+$('heroBg').innerHTML = SLIDES.map(() => '<div class="slide"></div>').join('');
+[...$('heroBg').children].forEach((el, i) => findImg('img/' + SLIDES[i][0]).then(u => { if (u) el.style.backgroundImage = "url('" + u + "')"; }));
+$('heroDots').innerHTML = SLIDES.map(([, n], i) => `<button type="button" aria-label="Ver foto de ${n}"></button>`).join('');
+const slides = [...document.querySelectorAll('.slide')], dots = [...document.querySelectorAll('#heroDots button')];
+let cur = 0, timer;
+function show(i){
+  cur = i;
+  slides.forEach((s, k) => s.classList.toggle('on', k === i));
+  dots.forEach((d, k) => d.classList.toggle('on', k === i));
+  $('heroCap').textContent = 'Campus: ' + SLIDES[i][1];
+}
+let paused = false;
+function auto(){ clearInterval(timer); if (!paused && SLIDES.length > 1) timer = setInterval(() => show((cur + 1) % SLIDES.length), 6500); }
+dots.forEach((d, i) => d.addEventListener('click', () => { show(i); auto(); }));
+const pb = document.createElement('button');
+pb.type = 'button'; pb.className = 'bn-pause';
+function setPb(){ pb.setAttribute('aria-label', paused ? 'Reanudar el cambio automático de fotos' : 'Pausar el cambio automático de fotos'); pb.innerHTML = '<i class="fa-solid ' + (paused ? 'fa-play' : 'fa-pause') + '" aria-hidden="true"></i>'; }
+setPb();
+pb.addEventListener('click', () => { paused = !paused; setPb(); auto(); });
+if (SLIDES.length > 1) $('heroDots').insertAdjacentElement('afterend', pb);
+show(0); auto();
+
+// ---------- Datos ----------
+const UNIS = [
+  ['ESPOL', 'ESPOL: Escuela Superior Politécnica del Litoral', 'publica', 'Pública', 'fa-landmark', 'Campus Gustavo Galindo, Guayaquil', 'Ingenierías, Informática, Biotecnología', 'espol.1.jpg', 'universidad-espol.html'],
+  ['UG', 'Universidad de Guayaquil', 'publica', 'Pública', 'fa-landmark', 'Av. Delta y Av. Kennedy, Guayaquil', 'Medicina, Derecho, Psicología', 'ug.1.jpg', 'universidad-ug.html'],
+  ['UCSG', 'Universidad Católica de Santiago de Guayaquil', 'cofinanciada', 'Cofinanciada', 'fa-handshake', 'Av. Carlos Julio Arosemena, Guayaquil', 'Arquitectura, Medicina, Derecho', 'ucsg.1.jpg', 'universidad-ucsg.html'],
+  ['UEES', 'Universidad Espíritu Santo', 'privada', 'Privada', 'fa-building', 'Samborondón / Guayaquil', 'Medicina, Sistemas, Marketing, Negocios', 'uees.1.jpg', 'universidad-uees.html'],
+  ['ECOTEC', 'Universidad ECOTEC', 'privada', 'Privada', 'fa-building', 'Km 13,5 Av. Samborondón', 'Derecho, Marketing, Relaciones Internacionales', 'ecotec.1.jpg', 'universidad-ecotec.html'],
+  ['UBE', 'Universidad Bolivariana del Ecuador', 'privada', 'Privada', 'fa-building', 'Km 5,5 Av. Durán, Durán', 'Enfermería, Odontología, Derecho, Educación', 'ube.4.jpg', 'universidad-ube.html']
+];
+const CID = {'Ingeniería en Sistemas e Informática':1,'Medicina General':7,'Enfermería':8,'Administración de Empresas':13,'Marketing Digital y Comercio Electrónico':14,'Diseño Gráfico y Comunicación Visual':19,'Arquitectura':21,'Derecho y Jurisprudencia':25,'Psicología Clínica':10,'Ciencia de Datos e Inteligencia Artificial':3};
+// ===== IMÁGENES DE LAS CARRERAS =====
+// Las fotos van en img/carreras/ (mira nombres-de-imagenes-carreras.txt). Si todavía no existen, se ve un fondo de color con un ícono.
+const CSLUG = {1:'tec1',2:'tec2',3:'tec3',4:'tec4',5:'tec5',6:'tec6',7:'salud1',8:'salud2',9:'salud3',10:'salud4',11:'salud5',12:'salud6',13:'negocios1',14:'negocios2',15:'negocios3',16:'negocios4',17:'negocios5',18:'negocios6',19:'arte1',20:'arte2',21:'arte3',22:'arte4',23:'arte5',24:'arte6',25:'dere1',26:'dere2',27:'dere3',28:'dere4',29:'dere5',30:'dere6'};
+const EXTS = ['jpg', 'jpeg', 'png', 'webp', 'JPG', 'JPEG', 'PNG', 'WEBP'];   // formatos que se prueban en orden
+function imgNext(i){ const k = +i.dataset.e + 1; if (k < EXTS.length) { i.dataset.e = k; i.src = 'img/carreras/' + i.dataset.s + '.' + EXTS[k]; } else i.remove(); }
+const CAREERS = [
+  ['fa-microchip', 'Tecnología', 'Ingeniería en Sistemas e Informática', 'Software, bases de datos, redes y soluciones tecnológicas para empresas.', '4 años (8 semestres)', 'Presencial / En línea'],
+  ['fa-heart-pulse', 'Salud', 'Medicina General', 'Diagnóstico, tratamiento y prevención de enfermedades.', '6 años', 'Presencial'],
+  ['fa-heart-pulse', 'Salud', 'Enfermería', 'Cuidado integral del paciente y gestión hospitalaria.', '4 años', 'Presencial'],
+  ['fa-chart-line', 'Negocios', 'Administración de Empresas', 'Planificación estratégica, gestión de recursos y dirección empresarial.', '4 años', 'Presencial / En línea'],
+  ['fa-chart-line', 'Negocios', 'Marketing Digital y Comercio Electrónico', 'Campañas, redes sociales y gestión de ventas digitales.', '4 años', 'Presencial / En línea'],
+  ['fa-palette', 'Arte y diseño', 'Diseño Gráfico y Comunicación Visual', 'Marcas, ilustración digital, publicidad visual y multimedia.', '4 años', 'Presencial / En línea'],
+  ['fa-palette', 'Arte y diseño', 'Arquitectura', 'Diseño arquitectónico, maquetación 3D y planificación urbana.', '5 años', 'Presencial'],
+  ['fa-scale-balanced', 'Derecho y sociales', 'Derecho y Jurisprudencia', 'Litigio, derecho penal, corporativo, laboral y defensa jurídica.', '4,5 a 5 años', 'Presencial / Híbrida'],
+  ['fa-heart-pulse', 'Salud', 'Psicología Clínica', 'Evaluación del comportamiento, terapia y salud mental.', '4 años', 'Presencial / En línea'],
+  ['fa-microchip', 'Tecnología', 'Ciencia de Datos e Inteligencia Artificial', 'Big Data, modelos predictivos y aprendizaje automático.', '4 años', 'Presencial / Híbrida']
+];
+const AREAS = [
+  ['Tecnología e ingenierías', 'Para quienes disfrutan resolver problemas con lógica, datos y herramientas digitales.', 'Sistemas, Ciberseguridad, Ciencia de Datos, Industrial', 'area-tecnologia.jpg'],
+  ['Ciencias de la salud', 'Para quienes quieren cuidar de las personas y entender cómo funciona el cuerpo humano.', 'Medicina, Enfermería, Odontología, Psicología', 'area-salud.jpg'],
+  ['Negocios y finanzas', 'Para quienes se ven liderando equipos, creando empresas o manejando recursos.', 'Administración, Marketing, Finanzas, Negocios', 'area-negocios.jpg'],
+  ['Arte y diseño', 'Para quienes convierten ideas en imágenes, espacios, historias o experiencias.', 'Diseño Gráfico, Arquitectura, Producción, Videojuegos', 'area-diseno.jpg'],
+  ['Derecho y ciencias sociales', 'Para quienes se interesan por la justicia, la comunicación y el trabajo con la comunidad.', 'Derecho, Periodismo, Relaciones Internacionales, Pedagogía', 'area-derecho.jpg']
+];
+const TERMS = [
+  ['Malla curricular', 'Listado de las materias de una carrera, organizado por semestres.'],
+  ['Semestre', 'Período académico en el que cursas un bloque de materias. Una carrera de 8 semestres dura 4 años.'],
+  ['Modalidad', 'La forma de cursar: presencial, semipresencial, en línea o híbrida.'],
+  ['Cupo', 'La plaza que se te asigna en una carrera cuando tu postulación es aceptada.'],
+  ['Registro Nacional', 'Trámite previo, en la plataforma oficial, para acceder a universidades e institutos públicos.'],
+  ['Universidad cofinanciada', 'Institución particular que recibe aporte del Estado y también cobra a sus estudiantes.'],
+  ['Beca', 'Apoyo económico total o parcial, por mérito académico, deportivo o necesidad socioeconómica.']
+];
+
+// ---------- Render con animaciones escalonadas ----------
+const d = i => `style="--d:${i * 90}ms"`;
+
+function renderUnis(type){
+  const list = UNIS.filter(u => type === 'all' || u[2] === type);
+  $('uniGrid').innerHTML = list.map(([sigla, nombre, tipo, tipoTxt, ico, lugar, oferta, foto, href], i) => `
+    <a class="uni reveal" ${d(i)} href="${href}">
+      <div class="ph"><i class="fa-solid fa-building-columns" aria-hidden="true"></i>
+        <img src="img/${foto}" alt="Campus de ${sigla}" loading="lazy" onerror="imgFix(this)">
+        <span class="tag ${tipo}"><i class="fa-solid ${ico}" aria-hidden="true"></i>${tipoTxt}</span>
+      </div>
+      <div class="body">
+        <h3>${nombre}</h3>
+        <p class="where"><i class="fa-solid fa-location-dot" aria-hidden="true"></i>${lugar}</p>
+        <p class="offer"><strong>Destaca en:</strong> ${oferta}</p>
+        <span class="more">Ver ficha completa →</span>
+      </div>
+    </a>`).join('');
+  watch();
+}
+const FILTERS = [['all', 'Todas'], ['publica', 'Públicas'], ['cofinanciada', 'Cofinanciadas'], ['privada', 'Privadas']];
+$('uniFilters').innerHTML = FILTERS.map(([k, t]) => `<button type="button" class="fbtn" data-t="${k}" aria-pressed="${k === 'all'}">${t}</button>`).join('');
+$('uniFilters').addEventListener('click', e => {
+  const b = e.target.closest('.fbtn'); if (!b) return;
+  document.querySelectorAll('.fbtn').forEach(x => x.setAttribute('aria-pressed', x === b));
+  renderUnis(b.dataset.t);
+});
+
+$('carScroller').innerHTML = CAREERS.map(([ico, area, nombre, desc, dur, mod], i) => `
+  <article class="career reveal zoom" ${d(i % 4)}>
+    <div class="c-img"><i class="fa-solid ${ico}" aria-hidden="true"></i>${CID[nombre] ? `<img src="img/carreras/${CSLUG[CID[nombre]]}.jpg" alt="" data-s="${CSLUG[CID[nombre]]}" data-e="0" loading="lazy" onerror="imgNext(this)">` : ''}</div>
+    <span class="ar"><i class="fa-solid ${ico}" aria-hidden="true"></i>${area}</span>
+    <h3>${nombre}</h3>
+    <p>${desc}</p>
+    <div class="meta"><b>Duración:</b> ${dur}<br><b>Modalidad:</b> ${mod}</div>
+    <a href="carreras.html#c${CID[nombre] || ''}">Ver información de la carrera →</a>
+  </article>`).join('');
+const step = () => Math.min(320, $('carScroller').clientWidth * .85);
+$('carPrev').addEventListener('click', () => $('carScroller').scrollBy({ left: -step(), behavior: 'smooth' }));
+$('carNext').addEventListener('click', () => $('carScroller').scrollBy({ left: step(), behavior: 'smooth' }));
+
+$('areaList').innerHTML = AREAS.map(([nombre, desc, ej, foto], i) => `
+  <div class="area-card reveal ${i % 2 ? '' : 'left'}" ${d(0)}>
+    <div class="img-wrap"><i class="fa-solid fa-book-open" aria-hidden="true"></i>
+      <img src="img/${foto}" alt="${nombre}" loading="lazy" onerror="imgFix(this)"></div>
+    <div class="content"><h3>${nombre}</h3><p>${desc}</p><span class="ex"><strong>Ej:</strong> ${ej}</span></div>
+    <div class="action"><a href="carreras.html">Ver carreras</a></div>
+  </div>`).join('');
+
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+function renderTerms(q){
+  const list = TERMS.filter(([t, def]) => !q || norm(t + ' ' + def).includes(q));
+  $('glGrid').innerHTML = list.map(([t, def], i) => `<div class="term reveal" ${d(i % 4)}><h3>${t}</h3><p>${def}</p></div>`).join('');
+  $('glEmpty').hidden = list.length > 0;
+  watch();
+}
+$('glSearch').addEventListener('input', e => renderTerms(norm(e.target.value.trim())));
+
+// ---------- Animación al hacer scroll ----------
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  const el = e.target;
+  el.classList.add('in');
+  io.unobserve(el);
+  setTimeout(() => el.classList.add('done'), 1500);
+}), { threshold: .12, rootMargin: '0px 0px -40px 0px' });
+function watch(){ document.querySelectorAll('.reveal:not(.in)').forEach(el => io.observe(el)); }
+
+renderUnis('all');
+renderTerms('');
+
+// ---------- Contadores de cifras ----------
+const cio = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  const el = e.target, n = +el.dataset.n;
+  cio.unobserve(el);
+  if (reduce) return;
+  const t0 = performance.now();
+  (function tick(t){
+    const p = Math.min((t - t0) / 1200, 1);
+    el.textContent = Math.round(n * (1 - Math.pow(1 - p, 3)));
+    if (p < 1) requestAnimationFrame(tick);
+  })(t0);
+}), { threshold: .6 });
+document.querySelectorAll('[data-n]').forEach(el => { if (!reduce) el.textContent = '0'; cio.observe(el); });
+
+// ---------- Barra lateral: sección activa ----------
+const links = [...document.querySelectorAll('.rail a')];
+const sio = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) links.forEach(a => a.classList.toggle('active', a.dataset.sec === e.target.id));
+}), { rootMargin: '-45% 0px -50% 0px' });
+links.forEach(a => { const s = $(a.dataset.sec); if (s) sio.observe(s); });
+
+// ---------- Progreso de lectura y botón de subir ----------
+const bar = $('progress'), toTopBtn = $('toTop');
+let ticking = false;
+function onScroll(){
+  const h = document.documentElement.scrollHeight - innerHeight;
+  const p = h > 0 ? Math.min(scrollY / h * 100, 100) : 0;
+  bar.style.width = p + '%';
+  toTopBtn.style.setProperty('--p', p);
+  toTopBtn.classList.toggle('show', scrollY > 500);
+  ticking = false;
+}
+addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+toTopBtn.addEventListener('click', () => scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }));
+onScroll();
+</script>
+</body>
+</html>
